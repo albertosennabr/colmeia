@@ -7,9 +7,30 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-BASE = "https://138af4d1.apicurandeiras-polinizando.pages.dev"
+BASES = (
+    "https://polinizando.com",
+    "https://138af4d1.apicurandeiras-polinizando.pages.dev",
+)
 RAIZ = Path("site-cloudflare")
 PASTA = Path(__file__).parent
+
+
+def baixar_verificado(nome, esperado):
+    rota = nome.removesuffix("index.html") if nome == "index.html" or nome.endswith("/index.html") else nome
+    rota = urllib.parse.quote(rota, safe="/")
+    erros = []
+    for base in BASES:
+        pedido = urllib.request.Request(f"{base}/{rota}", headers={"User-Agent": "Colmeia-Deploy/1.0"})
+        try:
+            with urllib.request.urlopen(pedido, timeout=25) as resposta:
+                dados = resposta.read()
+        except OSError as erro:
+            erros.append(f"{base}: {erro}")
+            continue
+        if hashlib.sha256(dados).hexdigest() == esperado:
+            return dados
+        erros.append(f"{base}: conteúdo diferente da base aprovada")
+    raise ValueError(f"Não foi possível verificar {nome}: {' | '.join(erros)}")
 
 
 def recuperar(entrada):
@@ -20,10 +41,7 @@ def recuperar(entrada):
         # O redirect desse endereço impede recuperar o HTML original via HTTP.
         dados = (PASTA / "painel-legado.html").read_bytes()
     else:
-        rota = nome.removesuffix("index.html") if nome == "index.html" or nome.endswith("/index.html") else nome
-        url = f"{BASE}/{urllib.parse.quote(rota, safe='/')}"
-        with urllib.request.urlopen(url, timeout=25) as resposta:
-            dados = resposta.read()
+        dados = baixar_verificado(nome, esperado)
     if hashlib.sha256(dados).hexdigest() != esperado:
         raise ValueError(f"Conteúdo diferente da base aprovada: {nome}")
     destino = RAIZ / nome
