@@ -20,7 +20,7 @@ export function PaginaPerfil() {
 
   return (
     <div className="secao" style={{ gap: 22, maxWidth: 560 }}>
-        <Link to="/" className="voltar so-celular" aria-label="Voltar ao início"><IconeVoltar /></Link>
+        <Link to="/inicio" className="voltar so-celular" aria-label="Voltar ao início"><IconeVoltar /></Link>
         <h1>O meu perfil</h1>
 
         <form onSubmit={salvar} className="secao">

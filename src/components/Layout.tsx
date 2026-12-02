@@ -22,7 +22,7 @@ export function Marca({ claro = true, link = true }: { claro?: boolean; link?: b
     </>
   )
   const estilo = { display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: claro ? 'var(--creme)' : 'var(--espresso)' }
-  return link ? <Link to="/" aria-label="Colmeia, início" style={estilo}>{conteudo}</Link> : <div style={estilo}>{conteudo}</div>
+  return link ? <Link to="/inicio" aria-label="Colmeia, início" style={estilo}>{conteudo}</Link> : <div style={estilo}>{conteudo}</div>
 }
 
 export function Layout() {
@@ -36,7 +36,7 @@ export function Layout() {
       <aside className="lateral" aria-label="Menu">
         <div style={{ padding: '0 8px' }}><Marca /></div>
         <nav aria-label="Menu principal">
-          <NavLink to="/" end><IconeInicio />Início</NavLink>
+          <NavLink to="/inicio" end><IconeInicio />Início</NavLink>
           <NavLink to="/ciclo"><IconeCiclo />O ciclo</NavLink>
           <NavLink to="/comunidade"><IconeColmeia />Comunidade</NavLink>
           <NavLink to="/biblioteca"><IconeBiblioteca />Biblioteca</NavLink>
@@ -53,7 +53,7 @@ export function Layout() {
       </main>
 
       <nav className="nav" aria-label="Menu principal">
-        <NavLink to="/" end><IconeInicio />Início</NavLink>
+        <NavLink to="/inicio" end><IconeInicio />Início</NavLink>
         <NavLink to="/ciclo"><IconeCiclo />Ciclo</NavLink>
         <NavLink to="/comunidade"><IconeColmeia />Colmeia</NavLink>
         <NavLink to="/biblioteca"><IconeBiblioteca />Biblioteca</NavLink>

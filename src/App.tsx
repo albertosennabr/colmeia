@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, type Ciclo, type Perfil, type Pilar } from './lib/supabase'
 import { ContextoColmeia } from './lib/contexto'
@@ -24,6 +24,7 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
+        <Route path="/" element={<Inscricao />} />
         <Route path="/inscricao" element={<Inscricao />} />
         <Route path="/cadastro" element={<Cadastro />} />
         {import.meta.env.DEV && import.meta.env.VITE_COLMEIA_REVISAO === '1' && <Route path="/revisao" element={<Revisao />} />}
@@ -34,6 +35,7 @@ export default function App() {
 }
 
 function AreaColmeia() {
+  const navigate = useNavigate()
   const [carregando, setCarregando] = useState(true)
   const [sessao, setSessao] = useState<Session | null>(null)
   const [consultaPerfil, setConsultaPerfil] = useState<{ usuaria: string; perfil: Perfil | null; falhou: boolean } | null>(null)
@@ -46,13 +48,13 @@ function AreaColmeia() {
     supabase.auth.getSession().then(({ data }) => {
       setSessao(data.session)
       if (window.location.hash.includes('access_token')) {
-        history.replaceState(null, '', window.location.pathname + '#/')
+        navigate('/inicio', { replace: true })
       }
       setCarregando(false)
     })
     const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSessao(s))
     return () => data.subscription.unsubscribe()
-  }, [])
+  }, [navigate])
 
   const usuaria = sessao?.user.id
 
@@ -120,7 +122,8 @@ function AreaColmeia() {
     <ContextoColmeia.Provider value={{ sessao, perfil, pilares, ciclos, recarregarPerfil, recarregarBase, avisar }}>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<Inicio />} />
+            <Route path="/inicio" element={<Inicio />} />
+            <Route path="/entrar" element={<Navigate to="/inicio" replace />} />
             <Route path="/proposta" element={<Proposta />} />
             <Route path="/pilar/:slug" element={<PaginaPilar />} />
             <Route path="/ciclo" element={<PaginaCiclo />} />

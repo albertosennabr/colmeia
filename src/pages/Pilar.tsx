@@ -29,7 +29,7 @@ export function PaginaPilar() {
     <>
       <header style={{ background: pilar.cor, color: pilar.tinta, padding: '20px 24px 30px', borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 10, position: 'relative', overflow: 'hidden' }}>
         <div className="hex" aria-hidden="true" style={{ position: 'absolute', right: -30, top: 30, width: 160, height: 185, background: 'rgba(255,255,255,0.16)' }} />
-        <Link to="/" className="voltar" aria-label="Voltar ao início" style={{ color: pilar.tinta, position: 'relative' }}><IconeVoltar /></Link>
+        <Link to="/inicio" className="voltar" aria-label="Voltar ao início" style={{ color: pilar.tinta, position: 'relative' }}><IconeVoltar /></Link>
         <span className="rotulo" style={{ color: pilar.tinta, position: 'relative' }}>Pilar {pilar.ordem} de 6</span>
         <h1 style={{ fontWeight: 700, fontSize: 38, position: 'relative' }}>{pilar.nome}</h1>
         <p style={{ fontSize: 17, lineHeight: 1.55, position: 'relative', maxWidth: 640 }}>{pilar.descricao}</p>

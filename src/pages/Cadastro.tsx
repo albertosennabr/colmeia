@@ -24,7 +24,7 @@ export function Cadastro() {
         },
       })
       if (error) throw error
-      if (data.session) window.location.hash = '/'
+      if (data.session) window.location.hash = '/inicio'
       else setEnviado(true)
     } catch {
       setErro('Não foi possível criar a conta. Confira o e-mail e a senha ou tente entrar se já tiver uma conta.')
@@ -37,7 +37,7 @@ export function Cadastro() {
     <main className="oferta-colmeia">
       <header className="oferta-colmeia-topo">
         <Marca claro={false} link={false} />
-        <Link to="/">Já tenho conta</Link>
+        <Link to="/entrar">Já tenho conta</Link>
       </header>
       <div className="grade-2">
         <section className="oferta-colmeia-capa">
@@ -48,7 +48,7 @@ export function Cadastro() {
           <section className="cartao" role="status">
             <h2>Confira seu e-mail</h2>
             <p>Se o endereço puder ser cadastrado, você receberá um link para confirmar sua conta.</p>
-            <Link to="/">Ir para o login</Link>
+            <Link to="/entrar">Ir para o login</Link>
           </section>
         ) : (
           <form className="cartao" onSubmit={enviar}>

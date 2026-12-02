@@ -55,7 +55,10 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
     <main className="oferta-colmeia">
       <header className="oferta-colmeia-topo">
         <Marca claro={false} link={false} />
-        <Link to="/">Entrar</Link>
+        <nav aria-label="Sua conta" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <Link to="/entrar" className="botao botao-claro">Acessar minha conta</Link>
+          <Link to="/cadastro" className="botao">Criar conta</Link>
+        </nav>
       </header>
       {carregando && <p role="status">Carregando inscrições…</p>}
       {erro && <p role="alert">{erro}</p>}
@@ -66,14 +69,18 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
             <h1>{rascunhoDoCiclo.titulo}</h1>
             <p>Um ciclo para cultivar autonomia afetiva e financeira em comunidade, com rodas de conversa, práticas e materiais para explorar entre os encontros.</p>
             <strong>Inscrições em breve</strong>
-            <Link to="/cadastro" className="botao botao-claro">Criar minha conta</Link>
           </section>
           <section className="grade-3" aria-label="Como funciona o ciclo">
             <article className="cartao"><h2>Oito rodas quinzenais</h2><p>Encontros em grupo para conversar e experimentar práticas ligadas aos pilares da Colmeia.</p></article>
             <article className="cartao"><h2>Grãos de Pólen</h2><p>Propostas para levar as reflexões das rodas para o dia a dia.</p></article>
             <article className="cartao"><h2>Área da membra</h2><p>Um espaço para acompanhar os encontros, acessar a biblioteca e conversar com a comunidade.</p></article>
           </section>
-          <p className="suave">Datas, vagas e investimento serão divulgados na abertura das inscrições.</p>
+          <section className="cartao" aria-labelledby="matricula-colmeia">
+            <h2 id="matricula-colmeia">Matrícula no ciclo</h2>
+            <p>Datas, vagas e investimento serão divulgados na abertura das inscrições.</p>
+            <button className="botao" disabled>Comprar acesso ao ciclo</button>
+            <p className="suave">Você já pode criar uma conta para acessar a Colmeia quando a matrícula estiver disponível.</p>
+          </section>
         </>
       )}
       {oferta && (
