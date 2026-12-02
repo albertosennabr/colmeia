@@ -29,6 +29,16 @@
   color-scheme: light;
 }
 
+.oferta-colmeia { max-width: 1080px; margin: 0 auto; padding: clamp(20px, 5vw, 56px); display: grid; gap: 24px; }
+.oferta-colmeia-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.oferta-colmeia-revisao { max-width: 1080px; margin: 0 auto; padding: 16px 24px; }
+.oferta-colmeia-capa { display: grid; gap: 16px; padding: clamp(24px, 5vw, 48px); border-radius: 20px; color: var(--creme); background: var(--vinho); }
+.oferta-colmeia-capa h1 { font-size: clamp(36px, 6vw, 60px); }
+.oferta-colmeia-capa strong { color: var(--mel); font-size: 20px; }
+.painel-colmeia-capa { display: grid; gap: 8px; padding: clamp(22px, 5vw, 38px); border-radius: 20px; background: var(--vinho); color: var(--creme); }
+.painel-colmeia-capa h1 { font-size: clamp(32px, 5vw, 48px); }
+.painel-colmeia-capa p { color: var(--texto-claro); }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--creme); }
 .marca-palavra { font-family: var(--fonte-titulo); font-weight: 400; letter-spacing: 0.42em; text-transform: uppercase; }

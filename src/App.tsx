@@ -15,11 +15,28 @@ import { PaginaPost } from './pages/Post'
 import { Biblioteca } from './pages/Biblioteca'
 import { PaginaPerfil } from './pages/Perfil'
 import { Painel } from './pages/painel/Painel'
+import { Inscricao } from './pages/Inscricao'
+import { Revisao } from './pages/Revisao'
+import { Cadastro } from './pages/Cadastro'
+import { Link } from 'react-router-dom'
 
 export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/inscricao" element={<Inscricao />} />
+        <Route path="/cadastro" element={<Cadastro />} />
+        {import.meta.env.DEV && import.meta.env.VITE_COLMEIA_REVISAO === '1' && <Route path="/revisao" element={<Revisao />} />}
+        <Route path="*" element={<AreaColmeia />} />
+      </Routes>
+    </HashRouter>
+  )
+}
+
+function AreaColmeia() {
   const [carregando, setCarregando] = useState(true)
   const [sessao, setSessao] = useState<Session | null>(null)
-  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [consultaPerfil, setConsultaPerfil] = useState<{ usuaria: string; perfil: Perfil | null; falhou: boolean } | null>(null)
   const [pilares, setPilares] = useState<Pilar[]>([])
   const [ciclos, setCiclos] = useState<Ciclo[]>([])
   const [aviso, setAviso] = useState('')
@@ -41,8 +58,8 @@ export default function App() {
 
   const recarregarPerfil = useCallback(async () => {
     if (!usuaria) return
-    const { data } = await supabase.from('perfis').select('id, nome, admin').eq('id', usuaria).single()
-    setPerfil(data)
+    const { data, error } = await supabase.from('perfis').select('id, nome, admin').eq('id', usuaria).maybeSingle()
+    setConsultaPerfil({ usuaria, perfil: data, falhou: Boolean(error) })
   }, [usuaria])
 
   const recarregarBase = useCallback(async () => {
@@ -65,12 +82,42 @@ export default function App() {
     window.setTimeout(() => setAviso(''), 2600)
   }, [])
 
-  if (carregando) return null
+  if (carregando) return <p className="vazio" role="status">Carregando a Colmeia…</p>
   if (!sessao) return <Entrar />
+
+  if (!consultaPerfil || consultaPerfil.usuaria !== usuaria) {
+    return <p className="vazio" role="status">Carregando seu perfil…</p>
+  }
+
+  const { perfil, falhou } = consultaPerfil
+  if (!perfil && !falhou && sessao.user.email_confirmed_at && sessao.user.user_metadata.origem_cadastro_colmeia === true) {
+    return (
+      <main className="oferta-colmeia">
+        <section className="oferta-colmeia-capa">
+          <h1>Sua conta está pronta</h1>
+          <p>Você já pode entrar na Colmeia. Sua matrícula poderá ser feita quando as inscrições do ciclo abrirem.</p>
+        </section>
+        <section className="cartao">
+          <h2>Matrícula pendente</h2>
+          <Link to="/inscricao">Conhecer o ciclo Da sombra à luz</Link>
+          <button className="botao-texto" onClick={() => supabase.auth.signOut()}>Sair da conta</button>
+        </section>
+      </main>
+    )
+  }
+  if (!perfil) {
+    return (
+      <main className="cartao" style={{ maxWidth: 460, margin: '48px auto' }}>
+        <h1>{falhou ? 'Seu perfil não carregou' : 'Acesso à Colmeia'}</h1>
+        <p>{falhou ? 'Confira a conexão e tente novamente.' : 'Confira com a equipe se este e-mail tem acesso à Colmeia.'}</p>
+        {falhou && <button className="botao" onClick={recarregarPerfil}>Tentar novamente</button>}
+        <button className="botao-texto" onClick={() => supabase.auth.signOut()}>Sair para usar outro e-mail</button>
+      </main>
+    )
+  }
 
   return (
     <ContextoColmeia.Provider value={{ sessao, perfil, pilares, ciclos, recarregarPerfil, recarregarBase, avisar }}>
-      <HashRouter>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Inicio />} />
@@ -84,10 +131,10 @@ export default function App() {
             <Route path="/biblioteca" element={<Biblioteca />} />
             <Route path="/perfil" element={<PaginaPerfil />} />
             <Route path="/painel" element={<Painel />} />
+            <Route path="/painel/revisao" element={perfil.admin ? <Revisao /> : <Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </HashRouter>
       {aviso && <div className="aviso-flutuante" role="status">{aviso}</div>}
     </ContextoColmeia.Provider>
   )

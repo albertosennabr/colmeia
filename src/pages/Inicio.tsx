@@ -37,17 +37,13 @@ export function Inicio() {
         <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--espresso)' }}><IconePerfil /></Link>
       </div>
 
-      <div className="grade-2">
-        <section className="secao" aria-labelledby="t-pilares" style={{ gap: 16 }}>
-          <h2 id="t-pilares">Os seis pilares da Colmeia</h2>
-          <p className="texto">
-            São a base de tudo o que vivemos aqui, inspirados na colmeia. Cada ciclo escolhe um tema e aprofunda um ou mais pilares.
-          </p>
-          <div className="so-celular" style={{ justifyContent: 'center' }}><Hexagono pilares={pilares} largura={96} /></div>
-          <div className="so-desktop" style={{ justifyContent: 'center', paddingTop: 8 }}><Hexagono pilares={pilares} largura={128} /></div>
-          <Link to="/proposta" style={{ fontWeight: 700, alignSelf: 'center' }}>Entender como a Colmeia funciona</Link>
-        </section>
+      {perfil?.admin && (
+        <div className="so-celular">
+          <Link className="botao botao-claro" to="/painel">Abrir painel da Colmeia</Link>
+        </div>
+      )}
 
+      <div className="grade-2">
         <div className="secao" style={{ gap: 16 }}>
           {proxima && <CartaoProximaRoda roda={proxima} ciclo={cicloDaRoda} />}
           {ciclo && <CartaoCiclo ciclo={ciclo} pilares={pilares} />}
@@ -77,6 +73,15 @@ export function Inicio() {
             ))}
           </section>
         </div>
+        <section className="secao" aria-labelledby="t-pilares" style={{ gap: 16 }}>
+          <h2 id="t-pilares">Os seis pilares da Colmeia</h2>
+          <p className="texto">
+            São a base de tudo o que vivemos aqui, inspirados na colmeia. Cada ciclo escolhe um tema e aprofunda um ou mais pilares.
+          </p>
+          <div className="so-celular" style={{ justifyContent: 'center' }}><Hexagono pilares={pilares} largura={96} /></div>
+          <div className="so-desktop" style={{ justifyContent: 'center', paddingTop: 8 }}><Hexagono pilares={pilares} largura={128} /></div>
+          <Link to="/proposta" style={{ fontWeight: 700, alignSelf: 'center' }}>Entender como a Colmeia funciona</Link>
+        </section>
       </div>
     </>
   )

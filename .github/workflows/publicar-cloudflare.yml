@@ -1,0 +1,51 @@
+name: Publicar Colmeia no Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package*.json'
+      - 'index.html'
+      - 'vite.config.ts'
+      - '.github/workflows/publicar-cloudflare.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: polinizando-producao
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Recuperar e conferir os arquivos do site
+        run: python .github/cloudflare/preparar.py
+      - name: Publicar no Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4 pages deploy site-cloudflare --project-name=apicurandeiras-polinizando --branch=main
+      - name: Conferir a versão entregue no domínio oficial
+        run: |
+          for tentativa in {1..12}; do
+            if curl -fsS --max-time 15 "https://polinizando.com/colmeia/?deploy=$GITHUB_SHA-$tentativa" | cmp -s dist/index.html -; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "O domínio oficial ainda não entregou o build publicado." >&2
+          exit 1
