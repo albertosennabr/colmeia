@@ -4,6 +4,7 @@ import { Marca } from '../components/Layout'
 import { carregarOferta, inscrever, ofertaTeste as rascunhoDoCiclo, valorEmReais, type Oferta } from '../lib/inscricoes'
 
 const dataDoCiclo = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' })
+const pilares = ['Geleia Real', 'Voo da Autonomia', 'Colmeia Viva', 'Voo da Independência', 'Favo de Mel', 'Voo Nupcial']
 
 export function Inscricao({ ofertaTeste, registrarTeste }: {
   ofertaTeste?: Oferta
@@ -62,46 +63,60 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
       </header>
       {carregando && <p role="status">Carregando inscrições…</p>}
       {erro && <p role="alert">{erro}</p>}
-      {!carregando && !oferta && (
+      {!ofertaTeste && (
         <>
           <section className="oferta-colmeia-capa colmeia-hero">
             <img src={import.meta.env.BASE_URL + 'ciclo/favos.png'} alt="" fetchPriority="high" />
             <div>
               <p>Primeiro ciclo da Colmeia</p>
-              <h1>{rascunhoDoCiclo.titulo}</h1>
-              <p>Uma comunidade de mulheres para cultivar autonomia afetiva e financeira. Nas rodas, você pode conversar sobre escolhas, vínculos e dinheiro, e levar as reflexões para a vida cotidiana.</p>
-              <Link to="/cadastro" className="botao botao-claro">Crie sua conta</Link>
-              <p>Inscrições em breve</p>
+              <h1>{oferta?.titulo ?? rascunhoDoCiclo.titulo}</h1>
+              <p>Quatro meses em comunidade para conversar sobre afetos, escolhas e dinheiro e experimentar maneiras de viver com mais autonomia.</p>
+              <Link to="/cadastro" className="botao botao-claro">Criar minha conta na Colmeia</Link>
+              {!carregando && !oferta && <p>Inscrições em breve</p>}
+            </div>
+          </section>
+          <section className="colmeia-acompanhamento" aria-labelledby="o-que-e-colmeia">
+            <img src={import.meta.env.BASE_URL + 'ciclo/mel-e-polen.png'} alt="Mel, pólen e favos" loading="lazy" />
+            <div>
+              <h2 id="o-que-e-colmeia">O que é a Colmeia?</h2>
+              <p>É uma comunidade de mulheres inspirada na sabedoria das abelhas. Em grupos que começam e terminam juntos, cada ciclo aprofunda um tema e propõe exercícios para levar as conversas para a vida cotidiana.</p>
+              <p>Como os lados de um favo, seis pilares sustentam o projeto.</p>
+              <ul className="colmeia-pilares">{pilares.map((pilar) => <li key={pilar}>{pilar}</li>)}</ul>
             </div>
           </section>
           <section className="colmeia-vivencia" aria-labelledby="vivencia-colmeia">
             <h2 id="vivencia-colmeia">O que você encontra no ciclo</h2>
             <div className="grade-3">
-              <article className="cartao"><h3>Oito rodas quinzenais</h3><p>Encontros em grupo para compartilhar experiências e experimentar práticas sobre autonomia, afetos e finanças.</p></article>
-              <article className="cartao"><h3>Grãos de Pólen</h3><p>Propostas para retomar o que surgiu na roda e experimentar pequenas mudanças entre um encontro e outro.</p></article>
-              <article className="cartao"><h3>Área da membra</h3><p>Um espaço para acompanhar os encontros, acessar a biblioteca e conversar com a comunidade.</p></article>
+              <article className="cartao"><h3>Oito rodas ao vivo</h3><p>Encontros on-line a cada quinze dias, com 80 minutos de acolhida, conversa e prática.</p></article>
+              <article className="cartao"><h3>Grãos de Pólen</h3><p>Áudios curtos da Paula, de 5 a 10 minutos, com propostas para experimentar entre as rodas.</p></article>
+              <article className="cartao"><h3>Comunidade e biblioteca</h3><p>Converse com o grupo, encontre o próximo encontro e revisite os materiais em um espaço próprio, fora das redes sociais.</p></article>
             </div>
           </section>
           <section className="colmeia-acompanhamento" aria-labelledby="acompanhamento-colmeia">
             <img src={import.meta.env.BASE_URL + 'ciclo/paula.png'} alt="Paula" loading="lazy" />
             <div>
-              <h2 id="acompanhamento-colmeia">Um espaço para conversar com outras mulheres</h2>
-              <p>Com Paula e a comunidade, você terá um espaço para olhar com calma para suas escolhas, ouvir outras experiências e refletir sobre o que deseja mudar.</p>
+              <h2 id="acompanhamento-colmeia">Como acontece uma roda com a Paula?</h2>
+              <ol className="colmeia-roteiro">
+                <li><strong>Abertura Bem me quero.</strong> Cada mulher tem um momento de chegada.</li>
+                <li><strong>Reflexão e prática.</strong> Paula apresenta uma ideia e conduz um exercício.</li>
+                <li><strong>Roda de voz.</strong> Cada uma pode compartilhar no seu tempo. Essa parte não é gravada.</li>
+                <li><strong>Fechamento.</strong> Você leva uma pequena proposta para experimentar até o próximo encontro.</li>
+              </ol>
             </div>
           </section>
-          <section className="cartao" aria-labelledby="matricula-colmeia">
+          {!carregando && !oferta && <section className="cartao" aria-labelledby="matricula-colmeia">
             <h2 id="matricula-colmeia">Matrícula no ciclo</h2>
             <p>Datas, vagas e investimento serão divulgados na abertura das inscrições.</p>
             <button className="botao" disabled>Comprar acesso ao ciclo</button>
             <p className="suave">Você já pode criar uma conta para acessar a Colmeia quando a matrícula estiver disponível.</p>
-          </section>
+          </section>}
         </>
       )}
       {oferta && (
         <div className="grade-2">
           <section className="oferta-colmeia-capa">
             {ofertaTeste && <p>Prévia para revisão · use dados fictícios</p>}
-            <h1>{oferta.titulo}</h1>
+            {ofertaTeste ? <h1>{oferta.titulo}</h1> : <h2>Inscrição no ciclo {oferta.titulo}</h2>}
             <p>{oferta.tema}</p>
             <p>Quatro meses de comunidade, oito rodas quinzenais e Grãos de Pólen entre os encontros.</p>
             <p>{dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}

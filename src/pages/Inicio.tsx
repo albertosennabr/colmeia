@@ -29,13 +29,20 @@ export function Inicio() {
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="oferta-colmeia-capa colmeia-boas-vindas" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="suave" style={{ fontSize: 16 }}>{saudacao()}, {perfil?.nome || 'rainha'}</span>
+          <span style={{ fontSize: 16 }}>{saudacao()}, {perfil?.nome || 'rainha'}</span>
           <h1>Bem me quero!</h1>
+          <p>{ciclo ? ciclo.titulo : 'Sua comunidade de autonomia afetiva e financeira'}</p>
         </div>
-        <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--espresso)' }}><IconePerfil /></Link>
+        <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--creme)' }}><IconePerfil /></Link>
       </div>
+
+      <nav className="grade-3" aria-label="Atalhos da área da membra">
+        <Link to="/ciclo" className="cartao"><h2>Meu ciclo</h2><p>Consulte os encontros e o calendário.</p></Link>
+        <Link to="/biblioteca" className="cartao"><h2>Biblioteca</h2><p>Ouça os Grãos de Pólen e reveja os materiais.</p></Link>
+        <Link to="/comunidade" className="cartao"><h2>Comunidade</h2><p>Converse com o grupo entre as rodas.</p></Link>
+      </nav>
 
       {perfil?.admin && (
         <div className="so-celular">
