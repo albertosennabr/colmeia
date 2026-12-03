@@ -64,16 +64,30 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
       {erro && <p role="alert">{erro}</p>}
       {!carregando && !oferta && (
         <>
-          <section className="oferta-colmeia-capa">
-            <p>Colmeia · Autonomia feminina</p>
-            <h1>{rascunhoDoCiclo.titulo}</h1>
-            <p>Um ciclo para cultivar autonomia afetiva e financeira em comunidade, com rodas de conversa, práticas e materiais para explorar entre os encontros.</p>
-            <strong>Inscrições em breve</strong>
+          <section className="oferta-colmeia-capa colmeia-hero">
+            <img src={import.meta.env.BASE_URL + 'ciclo/favos.png'} alt="" fetchPriority="high" />
+            <div>
+              <p>Primeiro ciclo da Colmeia</p>
+              <h1>{rascunhoDoCiclo.titulo}</h1>
+              <p>Uma comunidade de mulheres para cultivar autonomia afetiva e financeira. Nas rodas, você pode conversar sobre escolhas, vínculos e dinheiro, e levar as reflexões para a vida cotidiana.</p>
+              <Link to="/cadastro" className="botao botao-claro">Crie sua conta</Link>
+              <p>Inscrições em breve</p>
+            </div>
           </section>
-          <section className="grade-3" aria-label="Como funciona o ciclo">
-            <article className="cartao"><h2>Oito rodas quinzenais</h2><p>Encontros em grupo para conversar e experimentar práticas ligadas aos pilares da Colmeia.</p></article>
-            <article className="cartao"><h2>Grãos de Pólen</h2><p>Propostas para levar as reflexões das rodas para o dia a dia.</p></article>
-            <article className="cartao"><h2>Área da membra</h2><p>Um espaço para acompanhar os encontros, acessar a biblioteca e conversar com a comunidade.</p></article>
+          <section className="colmeia-vivencia" aria-labelledby="vivencia-colmeia">
+            <h2 id="vivencia-colmeia">O que você encontra no ciclo</h2>
+            <div className="grade-3">
+              <article className="cartao"><h3>Oito rodas quinzenais</h3><p>Encontros em grupo para compartilhar experiências e experimentar práticas sobre autonomia, afetos e finanças.</p></article>
+              <article className="cartao"><h3>Grãos de Pólen</h3><p>Propostas para retomar o que surgiu na roda e experimentar pequenas mudanças entre um encontro e outro.</p></article>
+              <article className="cartao"><h3>Área da membra</h3><p>Um espaço para acompanhar os encontros, acessar a biblioteca e conversar com a comunidade.</p></article>
+            </div>
+          </section>
+          <section className="colmeia-acompanhamento" aria-labelledby="acompanhamento-colmeia">
+            <img src={import.meta.env.BASE_URL + 'ciclo/paula.png'} alt="Paula" loading="lazy" />
+            <div>
+              <h2 id="acompanhamento-colmeia">Um espaço para conversar com outras mulheres</h2>
+              <p>Com Paula e a comunidade, você terá um espaço para olhar com calma para suas escolhas, ouvir outras experiências e refletir sobre o que deseja mudar.</p>
+            </div>
           </section>
           <section className="cartao" aria-labelledby="matricula-colmeia">
             <h2 id="matricula-colmeia">Matrícula no ciclo</h2>

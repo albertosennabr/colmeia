@@ -12,6 +12,11 @@ export function Cadastro() {
     evento.preventDefault()
     if (enviando) return
     const campos = new FormData(evento.currentTarget)
+    const nome = String(campos.get('nome')).trim()
+    if (nome.split(/\s+/).length < 2) {
+      setErro('Informe seu nome completo.')
+      return
+    }
     setEnviando(true)
     setErro('')
     try {
@@ -19,7 +24,7 @@ export function Cadastro() {
         email: String(campos.get('email')).trim(),
         password: String(campos.get('senha')),
         options: {
-          data: { origem_cadastro_colmeia: true },
+          data: { origem_cadastro_colmeia: true, nome },
           emailRedirectTo: window.location.origin + window.location.pathname,
         },
       })
@@ -52,11 +57,14 @@ export function Cadastro() {
           </section>
         ) : (
           <form className="cartao" onSubmit={enviar}>
+            <label htmlFor="cadastro-nome">Nome completo</label>
+            <input className="entrada" id="cadastro-nome" name="nome" autoComplete="name" required maxLength={150} />
             <label htmlFor="cadastro-email">E-mail</label>
             <input className="entrada" id="cadastro-email" name="email" type="email" autoComplete="email" required maxLength={254} />
             <label htmlFor="cadastro-senha">Senha</label>
             <input className="entrada" id="cadastro-senha" name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
             <p className="suave">Use pelo menos 8 caracteres.</p>
+            <p className="suave">Depois de confirmar o e-mail, informe seu CPF na área da conta.</p>
             {erro && <p role="alert">{erro}</p>}
             <button className="botao" disabled={enviando}>{enviando ? 'Criando conta…' : 'Criar conta'}</button>
           </form>

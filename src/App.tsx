@@ -18,6 +18,7 @@ import { Painel } from './pages/painel/Painel'
 import { Inscricao } from './pages/Inscricao'
 import { Revisao } from './pages/Revisao'
 import { Cadastro } from './pages/Cadastro'
+import { DadosCadastro } from './pages/DadosCadastro'
 import { Link } from 'react-router-dom'
 
 export default function App() {
@@ -101,6 +102,7 @@ function AreaColmeia() {
         </section>
         <section className="cartao">
           <h2>Matrícula pendente</h2>
+          <DadosCadastro key={sessao.user.id} />
           <Link to="/inscricao">Conhecer o ciclo Da sombra à luz</Link>
           <button className="botao-texto" onClick={() => supabase.auth.signOut()}>Sair da conta</button>
         </section>
