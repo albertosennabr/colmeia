@@ -9,7 +9,7 @@ from pathlib import Path
 
 BASES = (
     "https://polinizando.com",
-    "https://0d1f0516.apicurandeiras-polinizando.pages.dev",
+    "https://360f4f33.apicurandeiras-polinizando.pages.dev",
 )
 RAIZ = Path("site-cloudflare")
 PASTA = Path(__file__).parent
