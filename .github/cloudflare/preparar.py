@@ -35,7 +35,10 @@ def baixar_verificado(nome, esperado):
 
 def recuperar(entrada):
     nome, esperado = entrada
-    if nome in {"_headers", "_redirects"}:
+    atualizacao = PASTA / "atualizacoes" / nome
+    if atualizacao.is_file():
+        dados = atualizacao.read_bytes()
+    elif nome in {"_headers", "_redirects"}:
         dados = (PASTA / nome).read_bytes()
     elif nome == "apicurandeiras/painel.html":
         # O redirect desse endereço impede recuperar o HTML original via HTTP.
