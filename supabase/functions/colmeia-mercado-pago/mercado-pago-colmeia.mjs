@@ -21,7 +21,7 @@ function montarMatricula({ id, email, precoCentavos, titulo }) {
     payer: { email: email.trim().toLowerCase() },
     config: {
       online: { success_url: retorno, pending_url: retorno, failure_url: retorno, auto_return: 'all' },
-      payment_method: { max_installments: 12, installments_cost: 'buyer', installments: { interest_free: { type: 'none' } } },
+      payment_method: { max_installments: 12, installments: { interest_free: { type: 'none' } } },
     },
     items: [{ title: `Colmeia — ${titulo.trim()}`, quantity: 1, unit_price: valor }],
   };
