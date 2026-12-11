@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { carregarOferta, valorEmReais } from '../lib/inscricoes'
+
+export function Matricula({ aoConfirmar }: { aoConfirmar: () => Promise<void> }) {
+  const [oferta, setOferta] = useState<number | null>(null)
+  const [estado, setEstado] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+
+  const consultar = useCallback(async (acao: 'iniciar' | 'consultar') => {
+    const { data, error } = await supabase.functions.invoke('colmeia-mercado-pago', { body: { acao } })
+    if (error) {
+      if (acao === 'iniciar') setEstado('erro')
+      return
+    }
+    setEstado(data.estado)
+    if (data.estado === 'confirmado') await aoConfirmar()
+    if (acao === 'iniciar' && data.url) window.location.assign(data.url)
+  }, [aoConfirmar])
+
+  useEffect(() => {
+    void carregarOferta().then((dados) => setOferta(dados?.valor_centavos ?? null)).catch(() => setEstado('erro'))
+    void consultar('consultar')
+  }, [consultar])
+
+  useEffect(() => {
+    if (estado !== 'pendente' || ocupado) return
+    const intervalo = window.setInterval(() => void consultar('consultar'), 8000)
+    return () => window.clearInterval(intervalo)
+  }, [estado, ocupado, consultar])
+
+  return (
+    <section className="cartao">
+      <h2>Matrícula no ciclo</h2>
+      {oferta !== null && <>
+        <p><strong>{valorEmReais(oferta)} à vista</strong> ou em até 12x no cartão, com juros.</p>
+        <p>Consulte o valor de cada parcela e o total no Mercado Pago antes de pagar.</p>
+        <button className="botao" disabled={ocupado} onClick={async () => {
+          setOcupado(true)
+          try { await consultar('iniciar') } finally { setOcupado(false) }
+        }}>{ocupado ? 'Abrindo pagamento…' : estado === 'pendente' ? 'Voltar ao pagamento' : 'Pagar com Mercado Pago'}</button>
+      </>}
+      {oferta === null && <Link to="/inscricao">Consultar a oferta do ciclo</Link>}
+      {estado === 'pendente' && <p role="status">Aguardando confirmação do Mercado Pago. Seu acesso é liberado assim que o pagamento for aprovado.</p>}
+      {estado === 'indisponivel' && <p role="alert">As matrículas estão indisponíveis neste momento.</p>}
+      {estado === 'erro' && <p role="alert">Não foi possível carregar o pagamento. Tente novamente.</p>}
+    </section>
+  )
+}

@@ -18,6 +18,7 @@ import { Painel } from './pages/painel/Painel'
 import { Inscricao } from './pages/Inscricao'
 import { Revisao } from './pages/Revisao'
 import { Cadastro } from './pages/Cadastro'
+import { Matricula } from './pages/Matricula'
 import { DadosCadastro } from './pages/DadosCadastro'
 import { Link } from 'react-router-dom'
 
@@ -80,6 +81,10 @@ function AreaColmeia() {
     recarregarBase()
   }, [usuaria, recarregarPerfil, recarregarBase])
 
+  const liberarAcesso = useCallback(async () => {
+    await Promise.all([recarregarPerfil(), recarregarBase()])
+  }, [recarregarPerfil, recarregarBase])
+
   const avisar = useCallback((texto: string) => {
     setAviso(texto)
     window.setTimeout(() => setAviso(''), 2600)
@@ -98,10 +103,10 @@ function AreaColmeia() {
       <main className="oferta-colmeia">
         <section className="oferta-colmeia-capa">
           <h1>Sua conta está pronta</h1>
-          <p>Você já pode entrar na Colmeia. Sua matrícula poderá ser feita quando as inscrições do ciclo abrirem.</p>
+          <p>Você já pode entrar na Colmeia. Conclua a matrícula abaixo para liberar o acesso ao ciclo.</p>
         </section>
         <section className="cartao">
-          <h2>Matrícula pendente</h2>
+          <Matricula aoConfirmar={liberarAcesso} />
           <DadosCadastro key={sessao.user.id} />
           <Link to="/inscricao">Conhecer o ciclo Da sombra à luz</Link>
           <button className="botao-texto" onClick={() => supabase.auth.signOut()}>Sair da conta</button>

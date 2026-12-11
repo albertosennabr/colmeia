@@ -106,7 +106,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
           </section>
           {!carregando && !oferta && <section className="cartao" aria-labelledby="matricula-colmeia">
             <h2 id="matricula-colmeia">Matrícula no ciclo</h2>
-            <p>Datas, vagas e investimento serão divulgados na abertura das inscrições.</p>
+            <p>O ciclo custa R$ 548 à vista ou em até 12x no cartão, com juros. O Mercado Pago informa as parcelas e o total antes da confirmação.</p>
             <button className="botao" disabled>Comprar acesso ao ciclo</button>
             <p className="suave">Você já pode criar uma conta para acessar a Colmeia quando a matrícula estiver disponível.</p>
           </section>}
@@ -124,7 +124,16 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
             </p>
             <strong>{valorEmReais(oferta.valor_centavos)} {ofertaTeste ? '· valor em revisão' : 'pelo ciclo'}</strong>
           </section>
-          {concluida ? (
+          {!ofertaTeste ? (
+            <section className="cartao">
+              <h2>Garanta sua vaga na Colmeia</h2>
+              <p><strong>{valorEmReais(oferta.valor_centavos)} à vista</strong> ou em até 12x no cartão, com juros pagos pela aluna.</p>
+              <p>Você escolhe o número de parcelas no Mercado Pago e confere o valor de cada parcela e o total antes de confirmar.</p>
+              <Link to="/cadastro" className="botao">Criar conta e comprar</Link>
+              <p><Link to="/entrar">Já tenho conta e quero me matricular</Link></p>
+              <p className="suave">Acesso liberado após a confirmação do pagamento.</p>
+            </section>
+          ) : concluida ? (
             <section className="cartao" role="status">
               <h2>{ofertaTeste ? 'Inscrição de teste registrada' : 'Inscrição recebida'}</h2>
               <p>{ofertaTeste ? 'Abra o painel de teste para conferir e confirmar a inscrição.' : 'Sua inscrição está pendente. Aguarde as orientações da equipe para concluir a matrícula.'}</p>
