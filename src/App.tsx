@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, type Ciclo, type Perfil, type Pilar } from './lib/supabase'
+import { chegouPorLinkDeAcesso, supabase, type Ciclo, type Perfil, type Pilar } from './lib/supabase'
 import { ContextoColmeia } from './lib/contexto'
 import { Layout } from './components/Layout'
 import { Entrar } from './pages/Entrar'
@@ -25,6 +25,25 @@ import { Link } from 'react-router-dom'
 export default function App() {
   return (
     <HashRouter>
+      <RotasPublicas />
+    </HashRouter>
+  )
+}
+
+function RotasPublicas() {
+  const navigate = useNavigate()
+  const [confirmando, setConfirmando] = useState(chegouPorLinkDeAcesso)
+
+  useEffect(() => {
+    if (!confirmando) return
+    void supabase.auth.getSession().then(({ data }) => {
+      navigate(data.session ? '/inicio' : '/entrar', { replace: true })
+      setConfirmando(false)
+    })
+  }, [confirmando, navigate])
+
+  if (confirmando) return <p className="vazio" role="status">Verificando seu link de acesso.</p>
+  return (
       <Routes>
         <Route path="/" element={<Inscricao />} />
         <Route path="/inscricao" element={<Inscricao />} />
@@ -42,12 +61,10 @@ export default function App() {
         {import.meta.env.DEV && import.meta.env.VITE_COLMEIA_REVISAO === '1' && <Route path="/revisao" element={<Revisao />} />}
         <Route path="*" element={<AreaColmeia />} />
       </Routes>
-    </HashRouter>
   )
 }
 
 function AreaColmeia() {
-  const navigate = useNavigate()
   const [carregando, setCarregando] = useState(true)
   const [sessao, setSessao] = useState<Session | null>(null)
   const [consultaPerfil, setConsultaPerfil] = useState<{ usuaria: string; perfil: Perfil | null; falhou: boolean } | null>(null)
@@ -59,14 +76,11 @@ function AreaColmeia() {
     // getSession espera o cliente ler o link de acesso que vem no endereço
     supabase.auth.getSession().then(({ data }) => {
       setSessao(data.session)
-      if (window.location.hash.includes('access_token')) {
-        navigate('/inicio', { replace: true })
-      }
       setCarregando(false)
     })
     const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSessao(s))
     return () => data.subscription.unsubscribe()
-  }, [navigate])
+  }, [])
 
   const usuaria = sessao?.user.id
 

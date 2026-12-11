@@ -16,7 +16,11 @@ export function AdminComunidade() {
 
   async function apagar(p: Post) {
     if (!confirm('Apagar esta publicação e as respostas dela?')) return
-    await supabase.from('posts').delete().eq('id', p.id)
+    const { error } = await supabase.from('posts').delete().eq('id', p.id)
+    if (error) {
+      avisar('Não foi possível apagar a publicação.')
+      return
+    }
     avisar('Publicação apagada')
     carregar()
   }
@@ -24,6 +28,7 @@ export function AdminComunidade() {
   return (
     <div className="secao" style={{ gap: 16, paddingTop: 8 }}>
       <p className="suave" style={{ fontSize: 15 }}>As publicações mais recentes. Use para cuidar dos combinados da Colmeia.</p>
+      <Link className="botao" style={{ alignSelf: 'flex-start' }} to="/comunidade">Escrever publicação</Link>
       {posts.length === 0 && <p className="vazio">Nenhuma publicação ainda.</p>}
       <div className="tabela-caixa">
         <table className="tabela">

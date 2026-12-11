@@ -4,6 +4,7 @@ import { supabase, SELECT_POST, type Conteudo, type Post, type Roda } from '../l
 import { cicloAtual, pilarPorSlug, useColmeia } from '../lib/contexto'
 import { haQuanto } from '../lib/formato'
 import { Hexagono } from '../components/Hexagono'
+import { PrimeiroAcesso } from '../components/PrimeiroAcesso'
 import { CartaoCiclo, CartaoProximaRoda, Esqueleto } from '../components/Partes'
 import { IconePerfil, IconePlay } from '../components/Icones'
 
@@ -37,6 +38,8 @@ export function Inicio() {
         </div>
         <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--creme)' }}><IconePerfil /></Link>
       </div>
+
+      {perfil && <PrimeiroAcesso key={perfil.id} conta={perfil.id} />}
 
       <nav className="grade-3" aria-label="Atalhos da área da membra">
         <Link to="/ciclo" className="cartao"><h2>Meu ciclo</h2><p>Consulte os encontros e o calendário.</p></Link>

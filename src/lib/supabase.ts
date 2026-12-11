@@ -5,6 +5,9 @@ import { createClient } from '@supabase/supabase-js'
 const URL = 'https://frqvfqomrpqlmibcwicp.supabase.co'
 const CHAVE = 'sb_publishable_itcU6lslhfamfQw99AUu-w_-KXb2VY_'
 
+const hashInicial = new URLSearchParams(window.location.hash.slice(1))
+export const chegouPorLinkDeAcesso = hashInicial.has('access_token') || hashInicial.has('error_code')
+
 export const supabase = createClient(URL, CHAVE, {
   auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true },
 })
