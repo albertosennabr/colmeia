@@ -44,18 +44,26 @@ Deno.serve(async (req) => {
       return json({ consultadas: pendentes.length })
     }
 
-    const token = req.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
-    if (!token) return json({}, 401)
-    const { data: { user }, error } = await banco.auth.getUser(token)
-    if (error || !user?.email_confirmed_at) return json({}, 401)
-
-    const { acao } = await req.json()
-    if (acao !== 'iniciar' && acao !== 'consultar') return json({}, 400)
-    const iniciar = acao === 'iniciar'
+    const { acao, conta, prova } = await req.json()
+    const cadastro = acao === 'cadastro'
+    if (!cadastro && acao !== 'iniciar' && acao !== 'consultar') return json({}, 400)
+    const iniciar = acao !== 'consultar'
+    let identificador: string
+    if (cadastro) {
+      if (typeof conta !== 'string' || !/^[0-9a-f-]{36}$/.test(conta)
+        || typeof prova !== 'string' || !/^[0-9a-f-]{36}$/.test(prova)) return json({}, 400)
+      identificador = conta
+    } else {
+      const token = req.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
+      if (!token) return json({}, 401)
+      const { data: { user }, error } = await banco.auth.getUser(token)
+      if (error || !user?.email_confirmed_at) return json({}, 401)
+      identificador = user.id
+    }
     const configuracao = await rpc('caminho_mp_configuracao')
     if (!configuracao?.token || !configuracao.conta || !configuracao.aplicacao) return json({}, 503)
 
-    const [matricula] = await rpc('colmeia_checkout', { conta: user.id, iniciar })
+    const [matricula] = await rpc('colmeia_preparar_checkout', { conta: identificador, iniciar, prova: cadastro ? prova : null })
     if (!matricula) return json({ estado: iniciar ? 'indisponivel' : 'sem_checkout' })
     if (matricula.confirmado) return json({ estado: 'confirmado' })
 

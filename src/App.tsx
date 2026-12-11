@@ -29,6 +29,16 @@ export default function App() {
         <Route path="/" element={<Inscricao />} />
         <Route path="/inscricao" element={<Inscricao />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/retorno-da-compra" element={
+          <main className="oferta-colmeia">
+            <section className="cartao">
+              <h1>Acompanhe sua matrícula</h1>
+              <p>Confirme seu e-mail pelo link que enviamos e entre com a senha que você escolheu.</p>
+              <p>Seu acesso será liberado assim que o Mercado Pago aprovar o pagamento. Você pode acompanhar a confirmação pela sua conta.</p>
+              <Link to="/inicio" className="botao">Acessar minha conta</Link>
+            </section>
+          </main>
+        } />
         {import.meta.env.DEV && import.meta.env.VITE_COLMEIA_REVISAO === '1' && <Route path="/revisao" element={<Revisao />} />}
         <Route path="*" element={<AreaColmeia />} />
       </Routes>

@@ -1,16 +1,46 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Marca } from '../components/Layout'
 import { supabase } from '../lib/supabase'
+import { carregarOferta, valorEmReais, type Oferta } from '../lib/inscricoes'
 
 export function Cadastro() {
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
 
+  const [oferta, setOferta] = useState<Oferta | null>(null)
+  const [cadastro, setCadastro] = useState<{ conta: string; prova: string } | null>(null)
+
+  useEffect(() => {
+    void carregarOferta().then(setOferta).catch(() => setErro('Não foi possível carregar a oferta. Atualize para tentar novamente.'))
+  }, [])
+
+  async function pagar(dados: { conta: string; prova: string }) {
+    const { data, error } = await supabase.functions.invoke('colmeia-mercado-pago', {
+      body: { acao: 'cadastro', ...dados },
+    })
+    if (error || !data?.url) {
+      setErro('Não foi possível abrir o pagamento. Tente novamente ou confirme seu e-mail para continuar pela sua conta.')
+      return
+    }
+    const url = new URL(data.url)
+    if (url.origin !== 'https://www.mercadopago.com.br' || url.pathname !== '/checkout/v1/redirect') {
+      setErro('Não foi possível abrir o pagamento. Tente novamente pela sua conta.')
+      return
+    }
+    window.location.assign(url.href)
+  }
+
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     if (enviando) return
+    if (cadastro) {
+      setEnviando(true)
+      setErro('')
+      try { await pagar(cadastro) } finally { setEnviando(false) }
+      return
+    }
     const campos = new FormData(evento.currentTarget)
     const nome = String(campos.get('nome')).trim()
     if (nome.split(/\s+/).length < 2) {
@@ -20,17 +50,24 @@ export function Cadastro() {
     setEnviando(true)
     setErro('')
     try {
+      const prova = crypto.randomUUID()
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prova))
+      const prova_checkout = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
       const { data, error } = await supabase.auth.signUp({
         email: String(campos.get('email')).trim(),
         password: String(campos.get('senha')),
         options: {
-          data: { origem_cadastro_colmeia: true, nome },
+          data: { origem_cadastro_colmeia: true, nome, prova_checkout },
           emailRedirectTo: window.location.origin + window.location.pathname,
         },
       })
       if (error) throw error
       if (data.session) window.location.hash = '/inicio'
-      else setEnviado(true)
+      else if (oferta && data.user?.identities?.length) {
+        const dados = { conta: data.user.id, prova }
+        setCadastro(dados)
+        await pagar(dados)
+      } else setEnviado(true)
     } catch {
       setErro('Não foi possível criar a conta. Confira o e-mail e a senha ou tente entrar se já tiver uma conta.')
     } finally {
@@ -47,7 +84,11 @@ export function Cadastro() {
       <div className="grade-2">
         <section className="oferta-colmeia-capa">
           <h1>Crie sua conta na Colmeia</h1>
-          <p>Você já pode criar seu acesso. A matrícula no ciclo será feita quando as inscrições abrirem.</p>
+          {oferta ? <>
+            <p><strong>{oferta.titulo}</strong></p>
+            <p>{valorEmReais(oferta.valor_centavos)} à vista ou em até 12x no cartão, com juros. Confira o valor das parcelas no Mercado Pago.</p>
+            <p>Escolha sua senha e siga para o pagamento. Você pode confirmar o e-mail depois para acessar o ciclo.</p>
+          </> : <p>Crie sua conta para se matricular quando as inscrições estiverem abertas.</p>}
         </section>
         {enviado ? (
           <section className="cartao" role="status">
@@ -57,6 +98,7 @@ export function Cadastro() {
           </section>
         ) : (
           <form className="cartao" onSubmit={enviar}>
+            {cadastro ? <p>Sua conta foi criada. Continue para o Mercado Pago ou confira o link de confirmação no seu e-mail.</p> : <>
             <label htmlFor="cadastro-nome">Nome completo</label>
             <input className="entrada" id="cadastro-nome" name="nome" autoComplete="name" required maxLength={150} />
             <label htmlFor="cadastro-email">E-mail</label>
@@ -64,7 +106,7 @@ export function Cadastro() {
             <label htmlFor="cadastro-senha">Senha</label>
             <input className="entrada" id="cadastro-senha" name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
             <p className="suave">Use pelo menos 8 caracteres.</p>
-            <p className="suave">Depois de confirmar o e-mail, informe seu CPF na área da conta.</p>
+            </>}
             {erro && <p role="alert">{erro}</p>}
             <button className="botao" disabled={enviando}>{enviando ? 'Criando conta…' : 'Criar conta'}</button>
           </form>

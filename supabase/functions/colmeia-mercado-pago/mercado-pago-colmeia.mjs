@@ -11,7 +11,7 @@ function montarMatricula({ id, email, precoCentavos, titulo }) {
     throw new Error('Dados da matrícula inválidos.');
   }
   const valor = (precoCentavos / 100).toFixed(2);
-  const retorno = 'https://polinizando.com/colmeia/#/inicio';
+  const retorno = 'https://polinizando.com/colmeia/#/retorno-da-compra';
   return {
     type: 'online',
     processing_mode: 'manual',
