@@ -27,7 +27,6 @@ export function PaginaCiclo() {
   const agora = Date.now()
   const lista = rodas ?? []
   const feitas = lista.filter((r) => new Date(r.data).getTime() < agora).length
-  const pct = lista.length ? Math.round((feitas / lista.length) * 100) : 0
   const abertaId = aberta ?? lista[feitas]?.id ?? null
 
   return (
@@ -48,11 +47,8 @@ export function PaginaCiclo() {
       <div className="grade-lado">
         <section className="secao" aria-labelledby="t-rodas">
           <div className="linha-titulo">
-            <h2 id="t-rodas">As {lista.length || 8} rodas do ciclo</h2>
-            <span className="suave">{feitas} de {lista.length} feitas</span>
-          </div>
-          <div style={{ height: 8, borderRadius: 4, background: 'var(--linha)', overflow: 'hidden' }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do ciclo">
-            <div style={{ width: `${pct}%`, height: 8, background: 'var(--ouro)' }} />
+            <h2 id="t-rodas">Aulas e rodas do ciclo</h2>
+            {rodas && lista.length > 0 && <span className="suave">{lista.length} encontros</span>}
           </div>
 
           {rodas === null && <><Esqueleto /><Esqueleto /><Esqueleto /></>}
@@ -83,7 +79,7 @@ export function PaginaCiclo() {
                       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                         <span style={{ fontFamily: 'var(--fonte-titulo)', fontWeight: 700, fontSize: 18, lineHeight: 1.25 }}>{r.titulo}</span>
                         {estado === 'proxima' && <span className="etiqueta" style={{ background: 'var(--terracota)', color: 'var(--branco)' }}>Próxima</span>}
-                        {estado === 'feita' && <span className="etiqueta" style={{ background: 'var(--areia)', color: 'var(--musgo)' }}>Feita</span>}
+                        {estado === 'feita' && <span className="etiqueta" style={{ background: 'var(--areia)', color: 'var(--musgo)' }}>Data passada</span>}
                       </span>
                       <span className="suave">{diaRoda(r.data)} · {horaRoda(r.data)}</span>
                     </button>
@@ -108,14 +104,14 @@ export function PaginaCiclo() {
         </section>
 
         <aside className="secao" style={{ gap: 20 }}>
-          <div className="cartao" style={{ alignItems: 'center', gap: 12 }}>
-            <span className="rotulo" style={{ alignSelf: 'flex-start' }}>Onde este ciclo pousa</span>
-            <Hexagono pilares={pilares} largura={72} foco={ciclo.pilares} centro={{ rotulo: 'Ciclo', titulo: String(ciclo.numero), para: '/proposta' }} />
-          </div>
           {materiais.length > 0 && (
             <section className="secao" aria-labelledby="t-materiais">
               <h2 id="t-materiais">Materiais do ciclo</h2>
               {materiais.map((c) => <Player key={c.id} c={c} />)}
+          <div className="cartao" style={{ alignItems: 'center', gap: 12 }}>
+            <span className="rotulo" style={{ alignSelf: 'flex-start' }}>Onde este ciclo pousa</span>
+            <Hexagono pilares={pilares} largura={72} foco={ciclo.pilares} centro={{ rotulo: 'Ciclo', titulo: String(ciclo.numero), para: '/proposta' }} />
+          </div>
             </section>
           )}
           <Link to="/ciclos" style={{ fontWeight: 700 }}>Ver todos os ciclos</Link>

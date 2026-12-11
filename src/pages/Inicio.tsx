@@ -33,11 +33,13 @@ export function Inicio() {
       <div className="oferta-colmeia-capa colmeia-boas-vindas" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontSize: 16 }}>{saudacao()}, {perfil?.nome || 'rainha'}</span>
-          <h1>Bem me quero!</h1>
-          <p>{ciclo ? ciclo.titulo : 'Sua comunidade de autonomia afetiva e financeira'}</p>
+          <h1>{ciclo?.titulo ?? 'Minha Colmeia'}</h1>
+          <Link className="botao botao-claro" to="/ciclo">Ver aulas do ciclo</Link>
         </div>
         <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--creme)' }}><IconePerfil /></Link>
       </div>
+
+      {proxima && <CartaoProximaRoda roda={proxima} ciclo={cicloDaRoda} />}
 
       {perfil && <PrimeiroAcesso key={perfil.id} conta={perfil.id} />}
 
@@ -55,7 +57,6 @@ export function Inicio() {
 
       <div className="grade-2">
         <div className="secao" style={{ gap: 16 }}>
-          {proxima && <CartaoProximaRoda roda={proxima} ciclo={cicloDaRoda} />}
           {ciclo && <CartaoCiclo ciclo={ciclo} pilares={pilares} />}
 
           {destaque && (

@@ -57,8 +57,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
       <header className="oferta-colmeia-topo">
         <Marca claro={false} link={false} />
         <nav aria-label="Sua conta" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          <Link to="/entrar" className="botao botao-claro">Acessar minha conta</Link>
-          <Link to="/cadastro" className="botao">Criar conta</Link>
+          <Link to="/entrar" className="botao botao-claro">Área da aluna</Link>
         </nav>
       </header>
       {carregando && <p role="status">Carregando inscrições…</p>}
@@ -71,8 +70,14 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
               <p>Primeiro ciclo da Colmeia</p>
               <h1>{oferta?.titulo ?? rascunhoDoCiclo.titulo}</h1>
               <p>Quatro meses em comunidade para conversar sobre afetos, escolhas e dinheiro e experimentar maneiras de viver com mais autonomia.</p>
-              <Link to="/cadastro" className="botao botao-claro">Criar minha conta na Colmeia</Link>
-              {!carregando && !oferta && <p>Inscrições em breve</p>}
+              {oferta && <>
+                <p className="venda-resumo">8 rodas on-line · {dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}</p>
+                <div className="venda-acao">
+                  <Link to="/cadastro" className="botao botao-claro">Quero me inscrever</Link>
+                  <span>{valorEmReais(oferta.valor_centavos)} pelo ciclo<br /><small>Até 12x com juros no cartão</small></span>
+                </div>
+              </>}
+              {!carregando && !erro && !oferta && <p>Inscrições em breve</p>}
             </div>
           </section>
           <section className="colmeia-acompanhamento" aria-labelledby="o-que-e-colmeia">
@@ -104,36 +109,35 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
               </ol>
             </div>
           </section>
-          {!carregando && !oferta && <section className="cartao" aria-labelledby="matricula-colmeia">
-            <h2 id="matricula-colmeia">Matrícula no ciclo</h2>
-            <p>O ciclo custa R$ 548 à vista ou em até 12x no cartão, com juros. O Mercado Pago informa as parcelas e o total antes da confirmação.</p>
-            <button className="botao" disabled>Comprar acesso ao ciclo</button>
-            <p className="suave">Você já pode criar uma conta para acessar a Colmeia quando a matrícula estiver disponível.</p>
-          </section>}
         </>
       )}
-      {oferta && (
+      {oferta && !ofertaTeste && (
+        <section className="venda-oferta" aria-labelledby="titulo-inscricao">
+          <div>
+            <p className="rotulo">Inscrição no ciclo</p>
+            <h2 id="titulo-inscricao">{oferta.titulo}</h2>
+            <p>{dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}
+              {oferta.vagas !== null && ` · Turma de ${oferta.vagas} mulheres`}</p>
+            <p>Inclui as oito rodas, os materiais do ciclo e a comunidade.</p>
+          </div>
+          <div>
+            <strong>{valorEmReais(oferta.valor_centavos)} à vista</strong>
+            <p>Ou em até 12x no cartão com juros. Confira as parcelas no Mercado Pago.</p>
+            <Link to="/cadastro" className="botao">Quero me inscrever</Link>
+            <Link to="/entrar">Já tenho conta</Link>
+          </div>
+        </section>
+      )}
+      {oferta && ofertaTeste && (
         <div className="grade-2">
           <section className="oferta-colmeia-capa">
-            {ofertaTeste && <p>Prévia para revisão · use dados fictícios</p>}
-            {ofertaTeste ? <h1>{oferta.titulo}</h1> : <h2>Inscrição no ciclo {oferta.titulo}</h2>}
+            <p>Prévia para revisão · use dados fictícios</p>
+            <h1>{oferta.titulo}</h1>
             <p>{oferta.tema}</p>
-            <p>Quatro meses de comunidade, oito rodas quinzenais e Grãos de Pólen entre os encontros.</p>
-            <p>{dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}
-              {oferta.vagas !== null && ` · ${oferta.vagas} vagas`}
-            </p>
-            <strong>{valorEmReais(oferta.valor_centavos)} {ofertaTeste ? '· valor em revisão' : 'pelo ciclo'}</strong>
+            <p>{dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}</p>
+            <strong>{valorEmReais(oferta.valor_centavos)} · valor em revisão</strong>
           </section>
-          {!ofertaTeste ? (
-            <section className="cartao">
-              <h2>Garanta sua vaga na Colmeia</h2>
-              <p><strong>{valorEmReais(oferta.valor_centavos)} à vista</strong> ou em até 12x no cartão, com juros pagos pela aluna.</p>
-              <p>Você escolhe o número de parcelas no Mercado Pago e confere o valor de cada parcela e o total antes de confirmar.</p>
-              <Link to="/cadastro" className="botao">Criar conta e comprar</Link>
-              <p><Link to="/entrar">Já tenho conta e quero me matricular</Link></p>
-              <p className="suave">Acesso liberado após a confirmação do pagamento.</p>
-            </section>
-          ) : concluida ? (
+          {concluida ? (
             <section className="cartao" role="status">
               <h2>{ofertaTeste ? 'Inscrição de teste registrada' : 'Inscrição recebida'}</h2>
               <p>{ofertaTeste ? 'Abra o painel de teste para conferir e confirmar a inscrição.' : 'Sua inscrição está pendente. Aguarde as orientações da equipe para concluir a matrícula.'}</p>
