@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Marca } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import { carregarOferta, valorEmReais, type Oferta } from '../lib/inscricoes'
 
 export function Cadastro() {
+  const [params] = useSearchParams()
+  const codigo = params.get('convite')
+  const convite = codigo && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(codigo) ? codigo : null
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
@@ -14,8 +17,13 @@ export function Cadastro() {
   const [cadastro, setCadastro] = useState<{ conta: string; prova: string } | null>(null)
 
   useEffect(() => {
+    if (convite) {
+      localStorage.setItem('colmeia:convite', convite)
+      return
+    }
+    if (codigo !== null) return
     void carregarOferta().then(setOferta).catch(() => setErro('Não foi possível carregar a oferta. Atualize para tentar novamente.')).finally(() => setConsultando(false))
-  }, [])
+  }, [codigo, convite])
 
   async function pagar(dados: { conta: string; prova: string }) {
     const { data, error } = await supabase.functions.invoke('colmeia-mercado-pago', {
@@ -64,7 +72,7 @@ export function Cadastro() {
       })
       if (error) throw error
       if (data.session) window.location.hash = '/inicio'
-      else if (oferta && data.user?.identities?.length) {
+      else if (!convite && oferta && data.user?.identities?.length) {
         const dados = { conta: data.user.id, prova }
         setCadastro(dados)
         await pagar(dados)
@@ -76,6 +84,13 @@ export function Cadastro() {
     }
   }
 
+  if (codigo !== null && !convite) return <main className="oferta-colmeia">
+    <section className="cartao">
+      <h1>Link de convite inválido</h1>
+      <p>Abra o link completo que você recebeu ou solicite outro à equipe.</p>
+    </section>
+  </main>
+
   return (
     <main className="oferta-colmeia">
       <header className="oferta-colmeia-topo">
@@ -84,8 +99,8 @@ export function Cadastro() {
       </header>
       <div className="grade-2">
         <section className="oferta-colmeia-capa">
-          <h1>Crie sua conta na Colmeia</h1>
-          {oferta ? <>
+          <h1>{convite ? 'Aceite seu convite para a Colmeia' : 'Crie sua conta na Colmeia'}</h1>
+          {convite ? <p>Use o e-mail que recebeu o convite. Se já tem conta, entre para vincular o ciclo. O acesso é uma cortesia.</p> : oferta ? <>
             <p><strong>{oferta.titulo}</strong></p>
             <p>{valorEmReais(oferta.valor_centavos)} à vista ou em até 12x no cartão, com juros. Confira o valor das parcelas no Mercado Pago.</p>
             <p>Escolha sua senha e siga para o pagamento. Você pode confirmar o e-mail depois para acessar o ciclo.</p>
@@ -109,7 +124,7 @@ export function Cadastro() {
             <p className="suave">Use pelo menos 8 caracteres.</p>
             </>}
             {erro && <p role="alert">{erro}</p>}
-            <button className="botao" disabled={enviando || consultando}>{enviando ? 'Aguarde…' : oferta ? 'Continuar para o pagamento' : 'Criar conta'}</button>
+            <button className="botao" disabled={enviando || (!convite && consultando)}>{enviando ? 'Aguarde…' : !convite && oferta ? 'Continuar para o pagamento' : 'Criar conta'}</button>
           </form>
         )}
       </div>

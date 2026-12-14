@@ -65,6 +65,9 @@ function RotasPublicas() {
 }
 
 function AreaColmeia() {
+  const [convite, setConvite] = useState(() => localStorage.getItem('colmeia:convite'))
+  const [resgatando, setResgatando] = useState(false)
+  const [erroConvite, setErroConvite] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [sessao, setSessao] = useState<Session | null>(null)
   const [consultaPerfil, setConsultaPerfil] = useState<{ usuaria: string; perfil: Perfil | null; falhou: boolean } | null>(null)
@@ -116,6 +119,39 @@ function AreaColmeia() {
 
   if (carregando) return <p className="vazio" role="status">Carregando a Colmeia…</p>
   if (!sessao) return <Entrar />
+
+  function fecharConvite() {
+    localStorage.removeItem('colmeia:convite')
+    setConvite(null)
+  }
+
+  async function aceitarConvite() {
+    setResgatando(true)
+    setErroConvite('')
+    try {
+      const { data, error } = await supabase.rpc('colmeia_resgatar_convite', { convite })
+      if (error || !data) {
+        setErroConvite('Confira se você entrou com o e-mail do convite. Se o link expirou, solicite outro à equipe.')
+        return
+      }
+      await liberarAcesso()
+      fecharConvite()
+      window.location.hash = '/inicio'
+    } finally {
+      setResgatando(false)
+    }
+  }
+
+  if (convite) return <main className="oferta-colmeia">
+    <section className="cartao">
+      <h1>Convite para a Colmeia</h1>
+      <p>Você entrou como {sessao.user.email}. Aceite o convite para adicionar o ciclo à sua conta.</p>
+      {erroConvite && <p role="alert">{erroConvite}</p>}
+      <button className="botao" onClick={aceitarConvite} disabled={resgatando}>{resgatando ? 'Adicionando ciclo…' : 'Aceitar convite'}</button>
+      <button className="botao-texto" onClick={() => void supabase.auth.signOut()} disabled={resgatando}>Entrar com outro e-mail</button>
+      <button className="botao-texto" onClick={fecharConvite} disabled={resgatando}>Agora não</button>
+    </section>
+  </main>
 
   if (!consultaPerfil || consultaPerfil.usuaria !== usuaria) {
     return <p className="vazio" role="status">Carregando seu perfil…</p>
