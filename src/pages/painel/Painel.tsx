@@ -8,6 +8,7 @@ import { AdminMembras } from './AdminMembras'
 import { AdminComunidade } from './AdminComunidade'
 import { AdminInscricoes } from './AdminInscricoes'
 import { AdminOferta } from './AdminOferta'
+import { PrimeiroAcesso } from '../../components/PrimeiroAcesso'
 
 const ABAS = [
   ['geral', 'Visão geral'],
@@ -33,6 +34,8 @@ export function Painel() {
         <h1>Painel da Colmeia</h1>
         <p>Gerencie as inscrições, os encontros e os materiais do ciclo.</p>
       </header>
+
+      <PrimeiroAcesso key={perfil.id} conta={perfil.id} painel />
 
       <div className="abas" role="tablist" aria-label="Seções do painel">
         {ABAS.map(([id, nome]) => (

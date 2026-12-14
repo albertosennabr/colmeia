@@ -39,6 +39,7 @@ export function Inicio() {
           <span style={{ fontSize: 16 }}>{saudacao()}, {perfil?.nome || 'rainha'}</span>
           <h1>{ciclo?.titulo ?? 'Minha Colmeia'}</h1>
           <Link className="botao botao-claro" to="/ciclo">Ver aulas do ciclo</Link>
+          {ciclos.length > 1 && <Link className="botao botao-claro" to="/ciclos">Meus ciclos</Link>}
         </div>
         <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--creme)' }}><IconePerfil /></Link>
       </div>
