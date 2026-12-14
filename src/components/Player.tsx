@@ -26,7 +26,7 @@ export function Player({ c }: { c: Conteudo }) {
 
   if (!c.url && !c.arquivo) return (
     <div className="item">
-      <div><b>{c.titulo}</b><p className="suave">{NOMES_TIPO[c.tipo]} · Aguardando publicação do material</p></div>
+      <div><b>{c.titulo}</b><p className="suave">{NOMES_TIPO[c.tipo]} · Disponível em breve</p></div>
     </div>
   )
 

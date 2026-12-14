@@ -14,15 +14,22 @@ export function Comunidade() {
   const [texto, setTexto] = useState('')
   const [pilarNovo, setPilarNovo] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [termo, setTermo] = useState('')
+  const [erro, setErro] = useState(false)
 
   async function carregar() {
+    setErro(false)
     let q = supabase.from('posts').select(SELECT_POST).order('criado_em', { ascending: false }).limit(50)
     if (filtro) q = q.eq('pilar_slug', filtro)
-    const { data } = await q
+    if (termo) q = q.ilike('texto', `%${termo.replace(/[\\%_*]/g, '\\$&')}%`)
+    const { data, error } = await q
+    setErro(Boolean(error))
     setPosts((data as unknown as Post[]) ?? [])
   }
 
-  useEffect(() => { setPilarNovo(filtro ?? ''); carregar() }, [filtro]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPilarNovo(filtro ?? '') }, [filtro])
+  useEffect(() => { carregar() }, [filtro, termo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function publicar(e: FormEvent) {
     e.preventDefault()
@@ -67,8 +74,17 @@ export function Comunidade() {
             </div>
           </form>
 
+          <form className="cartao" role="search" onSubmit={e => { e.preventDefault(); setTermo(busca.trim()) }}>
+            <label htmlFor="buscar-conversa">Buscar nas conversas</label>
+            <input id="buscar-conversa" className="entrada" type="search" maxLength={100} value={busca} onChange={e => {
+              setBusca(e.target.value)
+              if (!e.target.value) setTermo('')
+            }} />
+            <button className="botao botao-claro" type="submit">Buscar</button>
+          </form>
+          {erro && <p role="alert">Não foi possível carregar as conversas.</p>}
           {posts === null && <><Esqueleto altura={120} /><Esqueleto altura={120} /></>}
-          {posts?.length === 0 && <p className="vazio">Ninguém escreveu aqui ainda. Que tal começar?</p>}
+          {!erro && posts?.length === 0 && <p className="vazio">{termo ? 'Nenhuma conversa encontrada.' : 'Ninguém escreveu aqui ainda. Que tal começar?'}</p>}
 
           {posts?.map((p) => {
             const pilar = pilarPorSlug(pilares, p.pilar_slug)

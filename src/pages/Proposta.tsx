@@ -5,7 +5,7 @@ import { CabecalhoPagina, CartaoCiclo } from '../components/Partes'
 
 const FORMATO_RODA: [string, string, string][] = [
   ['10 min', 'Ritual Bem me quero', 'Acende-se uma luz, mão no peito, e cada uma diz o nome e completa “bem me quero porque…”.'],
-  ['15 min', 'Reflexão guiada com Paula', 'Paula apresenta uma ideia para abrir a conversa. Esse trecho é gravado e fica disponível na biblioteca.'],
+  ['15 min', 'Reflexão guiada', 'Uma reflexão abre a conversa. A gravação desse trecho fica disponível na biblioteca.'],
   ['25 min', 'A prática', 'Algo que se faz, não que se escuta.'],
   ['20 min', 'Roda de voz', 'Um minuto para cada uma, sem ninguém comentar. Não é gravada, para que todas possam falar de verdade.'],
   ['10 min', 'Grão de Pólen e fechamento', 'Uma pequena tarefa para levar até a próxima roda.'],
