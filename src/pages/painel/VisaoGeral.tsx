@@ -11,6 +11,23 @@ export function VisaoGeral({ irPara }: { irPara: (aba: string) => void }) {
   const ciclo = cicloAtual(ciclos)
   const [n, setN] = useState<Numeros | null>(null)
   const [proxima, setProxima] = useState<Roda | null>(null)
+  const [pendencias, setPendencias] = useState<{ rodas: number; materiais: number } | null>(null)
+
+  useEffect(() => {
+    if (!ciclo) return
+    let ativo = true
+    Promise.all([
+      supabase.from('rodas').select('link_ao_vivo').eq('ciclo_id', ciclo.id).gte('data', new Date().toISOString()),
+      supabase.from('conteudos').select('arquivo,url').eq('ciclo_id', ciclo.id),
+    ]).then(([rodas, materiais]) => {
+      if (!ativo || !rodas.data || !materiais.data) return
+      setPendencias({
+        rodas: rodas.data.filter(r => !r.link_ao_vivo?.trim()).length,
+        materiais: materiais.data.filter(m => !m.arquivo?.trim() && !m.url?.trim()).length,
+      })
+    })
+    return () => { ativo = false }
+  }, [ciclo])
 
   useEffect(() => {
     const semana = new Date(Date.now() - 7 * 864e5).toISOString()
@@ -25,6 +42,16 @@ export function VisaoGeral({ irPara }: { irPara: (aba: string) => void }) {
 
   return (
     <div className="secao" style={{ gap: 28, paddingTop: 8 }}>
+      {ciclo && pendencias && (
+        <section className="cartao">
+          <h2>Revisar {ciclo.titulo}</h2>
+          <p>Confira o período e as vagas da turma antes de divulgar a oferta.</p>
+          <div className="grade-2">
+            <button className="botao botao-claro" onClick={() => irPara('ciclos')}>Rodas futuras sem link ({pendencias.rodas})</button>
+            <button className="botao botao-claro" onClick={() => irPara('biblioteca')}>Materiais sem arquivo ou link ({pendencias.materiais})</button>
+          </div>
+        </section>
+      )}
       <div className="numeros">
         <div className="numero"><span className="suave">Membras</span><b>{n?.membras ?? '–'}</b></div>
         <div className="numero"><span className="suave">Publicações na semana</span><b>{n?.postsSemana ?? '–'}</b></div>

@@ -52,8 +52,8 @@ export function Entrar() {
         <div className="so-desktop" />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 460 }}>
-          <h1 style={{ fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.08, fontWeight: 400 }}>A colmeia oculta o maior segredo sobre a liberdade da mulher.</h1>
-          <p style={{ fontSize: 17, lineHeight: 1.55, color: 'var(--texto-claro)', fontWeight: 300 }}>Uma comunidade de mulheres que buscam autonomia afetiva e financeira, inspirada na sabedoria das abelhas.</p>
+          <h1>Entrar na Colmeia</h1>
+          <p>Use o e-mail do cadastro para acompanhar sua matrícula e acessar as aulas.</p>
 
           {estado === 'enviado' ? (
             <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 8 }}>
@@ -65,7 +65,7 @@ export function Entrar() {
             </div>
           ) : (
             <form onSubmit={enviar} style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8 }}>
-              <label htmlFor="email" style={{ fontSize: 15, fontWeight: 600 }}>Entre com o seu e-mail</label>
+              <label htmlFor="email" style={{ fontSize: 15, fontWeight: 600 }}>E-mail</label>
               <input id="email" className="entrada" type="email" required autoComplete="email" inputMode="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ color: 'var(--espresso)' }} />
               {comSenha && <>
                 <label htmlFor="senha">Senha</label>

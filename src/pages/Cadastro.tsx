@@ -10,10 +10,11 @@ export function Cadastro() {
   const [erro, setErro] = useState('')
 
   const [oferta, setOferta] = useState<Oferta | null>(null)
+  const [consultando, setConsultando] = useState(true)
   const [cadastro, setCadastro] = useState<{ conta: string; prova: string } | null>(null)
 
   useEffect(() => {
-    void carregarOferta().then(setOferta).catch(() => setErro('Não foi possível carregar a oferta. Atualize para tentar novamente.'))
+    void carregarOferta().then(setOferta).catch(() => setErro('Não foi possível carregar a oferta. Atualize para tentar novamente.')).finally(() => setConsultando(false))
   }, [])
 
   async function pagar(dados: { conta: string; prova: string }) {
@@ -88,7 +89,7 @@ export function Cadastro() {
             <p><strong>{oferta.titulo}</strong></p>
             <p>{valorEmReais(oferta.valor_centavos)} à vista ou em até 12x no cartão, com juros. Confira o valor das parcelas no Mercado Pago.</p>
             <p>Escolha sua senha e siga para o pagamento. Você pode confirmar o e-mail depois para acessar o ciclo.</p>
-          </> : <p>Crie sua conta para se matricular quando as inscrições estiverem abertas.</p>}
+          </> : consultando ? <p role="status">Consultando o ciclo disponível…</p> : !erro && <p>Crie sua conta para se matricular quando as inscrições estiverem abertas.</p>}
         </section>
         {enviado ? (
           <section className="cartao" role="status">
@@ -108,7 +109,7 @@ export function Cadastro() {
             <p className="suave">Use pelo menos 8 caracteres.</p>
             </>}
             {erro && <p role="alert">{erro}</p>}
-            <button className="botao" disabled={enviando}>{enviando ? 'Criando conta…' : 'Criar conta'}</button>
+            <button className="botao" disabled={enviando || consultando}>{enviando ? 'Aguarde…' : oferta ? 'Continuar para o pagamento' : 'Criar conta'}</button>
           </form>
         )}
       </div>

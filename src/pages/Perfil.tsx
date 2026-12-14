@@ -8,12 +8,16 @@ export function PaginaPerfil() {
   const { sessao, perfil, recarregarPerfil } = useColmeia()
   const [nome, setNome] = useState(perfil?.nome ?? '')
   const [salvo, setSalvo] = useState(false)
+  const [erro, setErro] = useState('')
 
   useEffect(() => { if (perfil) setNome(perfil.nome) }, [perfil])
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
-    await supabase.from('perfis').update({ nome: nome.trim() }).eq('id', sessao.user.id)
+    setErro('')
+    if (!nome.trim()) { setErro('Informe o nome que quer usar.'); return }
+    const { error } = await supabase.from('perfis').update({ nome: nome.trim() }).eq('id', sessao.user.id)
+    if (error) { setErro('Não foi possível salvar o nome. Tente novamente.'); return }
     await recarregarPerfil()
     setSalvo(true)
   }
@@ -28,6 +32,7 @@ export function PaginaPerfil() {
             <label htmlFor="nome">Como quer ser chamada na Colmeia</label>
             <input id="nome" className="entrada" value={nome} onChange={(e) => { setNome(e.target.value); setSalvo(false) }} maxLength={60} required />
           </div>
+          {erro && <p role="alert">{erro}</p>}
           <button className="botao" type="submit">{salvo ? 'Salvo' : 'Salvar'}</button>
         </form>
 

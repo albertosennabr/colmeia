@@ -10,7 +10,7 @@ type Resposta = { id: number; texto: string; criado_em: string; autora: string; 
 export function PaginaPost() {
   const { id } = useParams()
   const navegar = useNavigate()
-  const { sessao, perfil, pilares } = useColmeia()
+  const { sessao, perfil, pilares, avisar } = useColmeia()
   const [post, setPost] = useState<Post | null>(null)
   const [respostas, setRespostas] = useState<Resposta[]>([])
   const [texto, setTexto] = useState('')
@@ -29,8 +29,9 @@ export function PaginaPost() {
     e.preventDefault()
     if (!texto.trim()) return
     setEnviando(true)
-    await supabase.from('respostas').insert({ post_id: Number(id), texto: texto.trim() })
+    const { error } = await supabase.from('respostas').insert({ post_id: Number(id), texto: texto.trim() })
     setEnviando(false)
+    if (error) { avisar('Não foi possível enviar sua resposta. Tente novamente.'); return }
     setTexto('')
     carregar()
   }
@@ -53,7 +54,7 @@ export function PaginaPost() {
 
   return (
     <div className="secao" style={{ gap: 16, maxWidth: 760 }}>
-        <button className="voltar" onClick={() => navegar(-1)} aria-label="Voltar"><IconeVoltar /></button>
+        <button className="voltar" onClick={() => navegar('/comunidade')} aria-label="Voltar à comunidade"><IconeVoltar /></button>
 
         <article className="cartao" style={{ gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, SELECT_POST, type Conteudo, type Post, type Roda } from '../lib/supabase'
 import { cicloAtual, pilarPorSlug, useColmeia } from '../lib/contexto'
-import { haQuanto } from '../lib/formato'
+import { duracaoRodaMs, haQuanto } from '../lib/formato'
 import { Hexagono } from '../components/Hexagono'
 import { PrimeiroAcesso } from '../components/PrimeiroAcesso'
 import { CartaoCiclo, CartaoProximaRoda, Esqueleto } from '../components/Partes'
@@ -16,16 +16,20 @@ function saudacao() {
 export function Inicio() {
   const { perfil, pilares, ciclos } = useColmeia()
   const ciclo = cicloAtual(ciclos)
-  const [proxima, setProxima] = useState<Roda | null>(null)
+  const [agenda, setAgenda] = useState<Roda[]>([])
+  const [agora, setAgora] = useState(Date.now)
   const [destaque, setDestaque] = useState<Conteudo | null>(null)
   const [posts, setPosts] = useState<Post[] | null>(null)
 
   useEffect(() => {
-    supabase.from('rodas').select('*').gte('data', new Date().toISOString()).order('data').limit(1).then(({ data }) => setProxima(data?.[0] ?? null))
-    supabase.from('conteudos').select('*').eq('destaque', true).limit(1).then(({ data }) => setDestaque(data?.[0] ?? null))
+    supabase.from('rodas').select('*').gt('data', new Date(Date.now() - duracaoRodaMs).toISOString()).order('data').then(({ data }) => setAgenda(data ?? []))
+    supabase.from('conteudos').select('*').eq('destaque', true).or('arquivo.not.is.null,url.not.is.null').limit(1).then(({ data }) => setDestaque(data?.[0] ?? null))
     supabase.from('posts').select(SELECT_POST).order('criado_em', { ascending: false }).limit(3).then(({ data }) => setPosts((data as unknown as Post[]) ?? []))
+    const intervalo = window.setInterval(() => setAgora(Date.now()), 30000)
+    return () => window.clearInterval(intervalo)
   }, [])
 
+  const proxima = agenda.find(r => Date.parse(r.data) + duracaoRodaMs > agora)
   const cicloDaRoda = proxima ? ciclos.find((c) => c.id === proxima.ciclo_id) : undefined
 
   return (
@@ -39,7 +43,7 @@ export function Inicio() {
         <Link to="/perfil" aria-label="O meu perfil" className="voltar so-celular" style={{ justifyContent: 'center', color: 'var(--creme)' }}><IconePerfil /></Link>
       </div>
 
-      {proxima && <CartaoProximaRoda roda={proxima} ciclo={cicloDaRoda} />}
+      {proxima && <CartaoProximaRoda roda={proxima} ciclo={cicloDaRoda} agora={agora} />}
 
       {perfil && <PrimeiroAcesso key={perfil.id} conta={perfil.id} />}
 

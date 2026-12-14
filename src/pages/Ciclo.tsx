@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase, type Conteudo, type Roda } from '../lib/supabase'
 import { cicloAtual, pilarPorSlug, useColmeia } from '../lib/contexto'
-import { diaRoda, horaRoda, periodoCiclo } from '../lib/formato'
+import { diaRoda, estadoDaRoda, horaRoda, periodoCiclo } from '../lib/formato'
 import { Hexagono } from '../components/Hexagono'
 import { Player } from '../components/Player'
 import { EtiquetaPilar, EtiquetaStatus, Esqueleto } from '../components/Partes'
@@ -14,6 +14,12 @@ export function PaginaCiclo() {
   const [rodas, setRodas] = useState<Roda[] | null>(null)
   const [materiais, setMateriais] = useState<Conteudo[]>([])
   const [aberta, setAberta] = useState<number | null>(null)
+  const [agora, setAgora] = useState(Date.now)
+
+  useEffect(() => {
+    const intervalo = window.setInterval(() => setAgora(Date.now()), 30000)
+    return () => window.clearInterval(intervalo)
+  }, [])
 
   useEffect(() => {
     if (!ciclo) return
@@ -24,10 +30,9 @@ export function PaginaCiclo() {
 
   if (!ciclo) return <p className="vazio">Ainda não há ciclos.</p>
 
-  const agora = Date.now()
   const lista = rodas ?? []
-  const feitas = lista.filter((r) => new Date(r.data).getTime() < agora).length
-  const abertaId = aberta ?? lista[feitas]?.id ?? null
+  const atual = lista.find(r => estadoDaRoda(r.data, agora) !== 'encerrada')
+  const abertaId = aberta ?? atual?.id ?? null
 
   return (
     <>
@@ -56,7 +61,8 @@ export function PaginaCiclo() {
           <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {lista.map((r, i) => {
               const pilar = pilarPorSlug(pilares, r.pilar_slug)
-              const estado = i < feitas ? 'feita' : i === feitas ? 'proxima' : 'depois'
+              const horario = estadoDaRoda(r.data, agora)
+              const estado = horario === 'encerrada' ? 'feita' : r.id === atual?.id ? 'proxima' : 'depois'
               const cor = estado === 'depois' ? 'var(--linha)' : pilar?.cor ?? 'var(--espresso)'
               const tinta = estado === 'depois' ? 'var(--texto-suave)' : pilar?.tinta ?? 'var(--creme)'
               const expandida = abertaId === r.id
@@ -78,7 +84,7 @@ export function PaginaCiclo() {
                     >
                       <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                         <span style={{ fontFamily: 'var(--fonte-titulo)', fontWeight: 700, fontSize: 18, lineHeight: 1.25 }}>{r.titulo}</span>
-                        {estado === 'proxima' && <span className="etiqueta" style={{ background: 'var(--terracota)', color: 'var(--branco)' }}>Próxima</span>}
+                        {estado === 'proxima' && <span className="etiqueta" style={{ background: 'var(--terracota)', color: 'var(--branco)' }}>{horario === 'ao_vivo' ? 'Em andamento' : 'Próxima'}</span>}
                         {estado === 'feita' && <span className="etiqueta" style={{ background: 'var(--areia)', color: 'var(--musgo)' }}>Data passada</span>}
                       </span>
                       <span className="suave">{diaRoda(r.data)} · {horaRoda(r.data)}</span>

@@ -126,8 +126,8 @@ function AreaColmeia() {
     return (
       <main className="oferta-colmeia">
         <section className="oferta-colmeia-capa">
-          <h1>Sua conta está pronta</h1>
-          <p>Você já pode entrar na Colmeia. Conclua a matrícula abaixo para liberar o acesso ao ciclo.</p>
+          <h1>Minha matrícula</h1>
+          <p>Acompanhe o pagamento e a liberação do seu ciclo.</p>
         </section>
         <section className="cartao">
           <Matricula aoConfirmar={liberarAcesso} />

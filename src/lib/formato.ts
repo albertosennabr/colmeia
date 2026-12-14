@@ -1,5 +1,13 @@
 import type { Ciclo } from './supabase'
 
+export const duracaoRodaMs = 80 * 60 * 1000
+
+export function estadoDaRoda(data: string, agora: number) {
+  const inicio = Date.parse(data)
+  if (agora < inicio) return 'futura'
+  return agora < inicio + duracaoRodaMs ? 'ao_vivo' : 'encerrada'
+}
+
 function hora(d: Date, timeZone: string) {
   return d.toLocaleTimeString('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit' }).replace(':00', 'h').replace(/^0/, '')
 }

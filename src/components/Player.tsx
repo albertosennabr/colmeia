@@ -24,6 +24,12 @@ export function Player({ c }: { c: Conteudo }) {
   const pilar = pilarPorSlug(pilares, c.pilar_slug)
   const sub = [c.descricao || NOMES_TIPO[c.tipo], pilar?.nome].filter(Boolean).join(' · ')
 
+  if (!c.url && !c.arquivo) return (
+    <div className="item">
+      <div><b>{c.titulo}</b><p className="suave">{NOMES_TIPO[c.tipo]} · Aguardando publicação do material</p></div>
+    </div>
+  )
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <button className="item" onClick={abrir} aria-label={`${src ? 'Fechar' : 'Abrir'} ${c.titulo}`}>

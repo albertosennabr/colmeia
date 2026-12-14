@@ -146,7 +146,7 @@ export function AdminCiclos() {
             <h2>As rodas do ciclo {ciclo.numero}</h2>
             <button className="botao botao-claro botao-pequeno" onClick={novaRoda}>+ Nova roda</button>
           </div>
-          <p className="suave">As rodas são os encontros quinzenais que formam o ciclo. Horários em Brasília; o app mostra Lisboa sozinho.</p>
+          <p className="suave">Horários de Brasília. Rodas sem link ao vivo: {rodas.filter(r => !r.link_ao_vivo?.trim()).length} de {rodas.length}.</p>
           {rodas.map((r) => (
             <div key={r.id} className="cartao" style={{ gap: 12 }}>
               <button onClick={() => setAberta(aberta === r.id ? null : r.id)} aria-expanded={aberta === r.id}

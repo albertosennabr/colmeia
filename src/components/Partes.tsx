@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Ciclo, Pilar, Roda, StatusCiclo } from '../lib/supabase'
 import { NOMES_STATUS } from '../lib/supabase'
-import { diaRoda, horaRoda, periodoCiclo } from '../lib/formato'
+import { diaRoda, estadoDaRoda, horaRoda, periodoCiclo } from '../lib/formato'
 import { pilarPorSlug } from '../lib/contexto'
 
 const CORES_STATUS: Record<StatusCiclo, [string, string]> = {
@@ -48,10 +48,10 @@ export function CartaoCiclo({ ciclo, pilares, escuro = false }: { ciclo: Ciclo; 
   )
 }
 
-export function CartaoProximaRoda({ roda, ciclo }: { roda: Roda; ciclo?: Ciclo }) {
+export function CartaoProximaRoda({ roda, ciclo, agora }: { roda: Roda; ciclo?: Ciclo; agora: number }) {
   return (
     <Link to={`/ciclo/${ciclo?.numero ?? ''}`} className="cartao cartao-escuro" style={{ gap: 6 }}>
-      <span className="rotulo" style={{ color: 'var(--mel)' }}>Próxima roda{ciclo ? ` · ciclo ${ciclo.numero}` : ''}</span>
+      <span className="rotulo" style={{ color: 'var(--mel)' }}>{estadoDaRoda(roda.data, agora) === 'ao_vivo' ? 'Roda em andamento' : 'Próxima roda'}{ciclo ? ` · ciclo ${ciclo.numero}` : ''}</span>
       <span style={{ fontFamily: 'var(--fonte-titulo)', fontSize: 21, fontWeight: 700, lineHeight: 1.25 }}>{roda.ordem} · {roda.titulo}</span>
       <span style={{ fontSize: 15, color: 'var(--texto-claro)' }}>{diaRoda(roda.data)}</span>
       <span style={{ fontSize: 14, color: 'var(--texto-claro)' }}>{horaRoda(roda.data)}</span>
