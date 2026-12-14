@@ -97,7 +97,7 @@ export function PaginaCiclo() {
                         {r.grao_de_polen && <p style={{ fontSize: 15, lineHeight: 1.5 }}><b>Grão de Pólen:</b> {r.grao_de_polen}</p>}
                         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                           {r.link_ao_vivo && estado !== 'feita' && <a className="botao botao-pequeno" href={r.link_ao_vivo} target="_blank" rel="noopener">Entrar na roda</a>}
-                          {r.gravacao_url && <a className="botao botao-claro botao-pequeno" href={r.gravacao_url} target="_blank" rel="noopener">Ouvir a fala da Paula</a>}
+                          {r.gravacao_url && <a className="botao botao-claro botao-pequeno" href={r.gravacao_url} target="_blank" rel="noopener">Ouvir a reflexão guiada</a>}
                           {!r.link_ao_vivo && estado !== 'feita' && <span className="suave">O link da roda aparece aqui perto da data.</span>}
                         </div>
                       </div>

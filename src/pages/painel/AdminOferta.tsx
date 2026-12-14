@@ -51,8 +51,8 @@ export function AdminOferta() {
 
   return (
     <form className="cartao" onSubmit={salvar}>
-      <h2>Oferta do ciclo</h2>
-      <p className="suave">Prepare o preço da inscrição. Título, datas e vagas são editados em Ciclos e rodas.</p>
+      <h2>Preço da inscrição</h2>
+      <p className="suave">Selecione um ciclo para consultar o preço em vigor ou definir o preço de uma oferta em rascunho.</p>
       <label htmlFor="oferta-ciclo">Ciclo</label>
       <select id="oferta-ciclo" className="entrada" value={ciclo} disabled={!ofertas || ocupada} required onChange={(evento) => {
         const id = evento.target.value

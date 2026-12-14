@@ -44,9 +44,13 @@ export function Painel() {
         {aba === 'geral' && <VisaoGeral irPara={(a) => setParams({ aba: a })} />}
         {aba === 'inscricoes' && (
           <div className="secao">
-            <Link to="/painel/revisao" className="botao botao-claro">Testar inscrição com dados fictícios</Link>
-            <AdminOferta />
             <AdminInscricoes />
+            <AdminOferta />
+            <details className="cartao">
+              <summary>Simulação para a equipe</summary>
+              <p>Veja como a inscrição aparece para uma aluna. Os dados da simulação ficam nesta sessão e nenhum pagamento é criado.</p>
+              <Link to="/painel/revisao" className="botao botao-claro">Abrir simulação de inscrição</Link>
+            </details>
           </div>
         )}
         {aba === 'biblioteca' && <AdminBiblioteca />}
