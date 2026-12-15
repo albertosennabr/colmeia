@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Marca } from '../components/Layout'
+import { supabase } from '../lib/supabase'
+import type { ConteudoPagina } from '../lib/paginaVendas'
 import { carregarOferta, inscrever, ofertaTeste as rascunhoDoCiclo, valorEmReais, type Oferta } from '../lib/inscricoes'
 
 const dataDoCiclo = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' })
@@ -10,6 +12,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
   ofertaTeste?: Oferta
   registrarTeste?: (nome: string, email: string) => void
 }) {
+  const [pagina, setPagina] = useState<ConteudoPagina>({})
   const [oferta, setOferta] = useState<Oferta | null>(ofertaTeste ?? null)
   const [enviando, setEnviando] = useState(false)
   const [concluida, setConcluida] = useState(false)
@@ -19,6 +22,9 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
   useEffect(() => {
     if (ofertaTeste) return
     let ativa = true
+    void supabase.rpc('colmeia_pagina_publicada').then(({ data, error }) => {
+      if (ativa && !error && data) setPagina(data)
+    })
     carregarOferta().then((dados) => {
       if (ativa) setOferta(dados)
     }).catch(() => {
@@ -69,7 +75,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
             <div>
               <p>Primeiro ciclo da Colmeia</p>
               <h1>{oferta?.titulo ?? rascunhoDoCiclo.titulo}</h1>
-              <p>Quatro meses em comunidade para conversar sobre afetos, escolhas e dinheiro e experimentar maneiras de viver com mais autonomia.</p>
+              <p>{pagina.apresentacao ?? 'Quatro meses em comunidade para conversar sobre afetos, escolhas e dinheiro e experimentar maneiras de viver com mais autonomia.'}</p>
               {oferta && <>
                 <p className="venda-resumo">8 rodas on-line · {dataDoCiclo.format(new Date(oferta.inicio))} a {dataDoCiclo.format(new Date(oferta.fim))}</p>
                 <div className="venda-acao">
@@ -84,7 +90,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
             <img src={import.meta.env.BASE_URL + 'ciclo/mel-e-polen.png'} alt="Mel, pólen e favos" loading="lazy" />
             <div>
               <h2 id="o-que-e-colmeia">O que é a Colmeia?</h2>
-              <p>É uma comunidade de mulheres inspirada na sabedoria das abelhas. Em grupos que começam e terminam juntos, cada ciclo aprofunda um tema e propõe exercícios para levar as conversas para a vida cotidiana.</p>
+              <p>{pagina.sobre ?? 'É uma comunidade de mulheres inspirada na sabedoria das abelhas. Em grupos que começam e terminam juntos, cada ciclo aprofunda um tema e propõe exercícios para levar as conversas para a vida cotidiana.'}</p>
               <p>Como os lados de um favo, seis pilares sustentam o projeto.</p>
               <ul className="colmeia-pilares">{pilares.map((pilar) => <li key={pilar}>{pilar}</li>)}</ul>
             </div>
@@ -92,9 +98,9 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
           <section className="colmeia-vivencia" aria-labelledby="vivencia-colmeia">
             <h2 id="vivencia-colmeia">O que você encontra no ciclo</h2>
             <div className="grade-3">
-              <article className="cartao"><h3>Oito rodas ao vivo</h3><p>Encontros on-line a cada quinze dias, com 80 minutos de acolhida, conversa e prática.</p></article>
-              <article className="cartao"><h3>Grãos de Pólen</h3><p>Áudios curtos da Paula, de 5 a 10 minutos, com propostas para experimentar entre as rodas.</p></article>
-              <article className="cartao"><h3>Comunidade e biblioteca</h3><p>Converse com o grupo, encontre o próximo encontro e revisite os materiais em um espaço próprio, fora das redes sociais.</p></article>
+              <article className="cartao"><h3>Oito rodas ao vivo</h3><p>{pagina.rodas ?? 'Encontros on-line a cada quinze dias, com 80 minutos de acolhida, conversa e prática.'}</p></article>
+              <article className="cartao"><h3>Grãos de Pólen</h3><p>{pagina.polen ?? 'Áudios curtos da Paula, de 5 a 10 minutos, com propostas para experimentar entre as rodas.'}</p></article>
+              <article className="cartao"><h3>Comunidade e biblioteca</h3><p>{pagina.comunidade ?? 'Converse com o grupo, encontre o próximo encontro e revisite os materiais em um espaço próprio, fora das redes sociais.'}</p></article>
             </div>
           </section>
           <section className="colmeia-acompanhamento" aria-labelledby="acompanhamento-colmeia">
@@ -103,7 +109,7 @@ export function Inscricao({ ofertaTeste, registrarTeste }: {
               <h2 id="acompanhamento-colmeia">Como acontece uma roda com a Paula?</h2>
               <ol className="colmeia-roteiro">
                 <li><strong>Abertura Bem me quero.</strong> Cada mulher tem um momento de chegada.</li>
-                <li><strong>Reflexão e prática.</strong> Paula apresenta uma ideia e conduz um exercício.</li>
+                <li><strong>Reflexão e prática.</strong> {pagina.formato ?? 'Paula apresenta uma ideia e conduz um exercício.'}</li>
                 <li><strong>Roda de voz.</strong> Cada uma pode compartilhar no seu tempo. Essa parte não é gravada.</li>
                 <li><strong>Fechamento.</strong> Você leva uma pequena proposta para experimentar até o próximo encontro.</li>
               </ol>

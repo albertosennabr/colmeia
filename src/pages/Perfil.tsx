@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useColmeia } from '../lib/contexto'
 import { IconeVoltar } from '../components/Icones'
+import { DadosCadastro } from './DadosCadastro'
 
 export function PaginaPerfil() {
   const { sessao, perfil, recarregarPerfil } = useColmeia()
@@ -37,6 +38,7 @@ export function PaginaPerfil() {
         </form>
 
         <p className="suave">Entrou como {sessao.user.email}</p>
+        {sessao.user.user_metadata.origem_cadastro_colmeia === true && <DadosCadastro key={sessao.user.id} />}
 
         <div className="aviso">
           <b>Coloque a Colmeia na tela do celular.</b> Ela abre como um aplicativo.<br />

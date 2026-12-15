@@ -8,12 +8,14 @@ import { AdminMembras } from './AdminMembras'
 import { AdminComunidade } from './AdminComunidade'
 import { AdminInscricoes } from './AdminInscricoes'
 import { AdminOferta } from './AdminOferta'
+import { AdminPaginaVendas } from './AdminPaginaVendas'
 import { AdminConvites } from './AdminConvites'
 import { PrimeiroAcesso } from '../../components/PrimeiroAcesso'
 
 const ABAS = [
   ['geral', 'Visão geral'],
   ['inscricoes', 'Inscrições'],
+  ['pagina', 'Página de vendas'],
   ['biblioteca', 'Biblioteca'],
   ['ciclos', 'Ciclos e rodas'],
   ['pilares', 'Pilares'],
@@ -59,6 +61,7 @@ export function Painel() {
           </div>
         )}
         {aba === 'biblioteca' && <AdminBiblioteca />}
+        {aba === 'pagina' && <AdminPaginaVendas />}
         {aba === 'ciclos' && <AdminCiclos />}
         {aba === 'pilares' && <AdminPilares />}
         {aba === 'membras' && <AdminMembras />}
