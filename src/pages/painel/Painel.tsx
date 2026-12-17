@@ -10,6 +10,7 @@ import { AdminInscricoes } from './AdminInscricoes'
 import { AdminOferta } from './AdminOferta'
 import { AdminPaginaVendas } from './AdminPaginaVendas'
 import { AdminConvites } from './AdminConvites'
+import { AdminPortugal } from './AdminPortugal'
 import { PrimeiroAcesso } from '../../components/PrimeiroAcesso'
 
 const ABAS = [
@@ -51,6 +52,7 @@ export function Painel() {
         {aba === 'inscricoes' && (
           <div className="secao">
             <AdminInscricoes />
+            <AdminPortugal />
             <AdminConvites />
             <AdminOferta />
             <details className="cartao">
